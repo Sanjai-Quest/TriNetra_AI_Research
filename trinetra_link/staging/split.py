@@ -12,12 +12,13 @@ from trinetra_link.staging.assign import CELL_QUOTAS
 
 DEFAULT_SPLIT_MANIFEST_PATH = DERIVED_DATA_DIR / "split_manifest.json"
 
-# Stratified targets (sum: 24 calibration, 96 test)
+# Stratified targets (protocol v3.0, 9 cells; about 20 percent of each cell for calibration)
 CALIBRATION_QUOTAS = {
     "intact": 6,
     "permitted_flyer": 2,
     "forward_transit_damage": 3,
-    "doorstep_substitution": 3,
+    "warehouse_substitution": 3,
+    "last_mile_tamper": 3,
     "customer_tamper": 3,
     "reverse_transit_tamper": 2,
     "degraded_evidence": 2,
@@ -31,7 +32,7 @@ def perform_stratified_split(
     output_path: Optional[Path | str] = None,
 ) -> Dict[str, Any]:
     """
-    Partition N=120 physical journeys into a stratified 24-calibration / 96-test split.
+    Partition the physical journeys into a stratified calibration / test split (27 / 107 under protocol v3.0).
     Records mapping in data/derived/split_manifest.json.
     """
     path = Path(assignments_csv_path) if assignments_csv_path else RESTRICTED_DATA_DIR / "staging_assignment_120.csv"
@@ -41,8 +42,9 @@ def perform_stratified_split(
     with open(path, "r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
-    if len(rows) != 120:
-        raise ValueError(f"Expected 120 assigned journeys, found {len(rows)}")
+    expected_n = sum(info["count"] for info in CELL_QUOTAS.values())
+    if len(rows) != expected_n:
+        raise ValueError(f"Expected {expected_n} assigned journeys, found {len(rows)}")
 
     # Group by cell
     by_cell: Dict[str, List[Dict[str, str]]] = {cell: [] for cell in CELL_QUOTAS}
@@ -74,14 +76,15 @@ def perform_stratified_split(
             test_codes.append(code)
             split_map[code] = "test"
 
-    assert len(calibration_codes) == 24, f"Calibration count {len(calibration_codes)} != 24"
-    assert len(test_codes) == 96, f"Test count {len(test_codes)} != 96"
+    n_cal = sum(CALIBRATION_QUOTAS.values())
+    assert len(calibration_codes) == n_cal, f"Calibration count {len(calibration_codes)} != {n_cal}"
+    assert len(test_codes) == expected_n - n_cal, f"Test count {len(test_codes)} != {expected_n - n_cal}"
 
     manifest = {
         "version": "2.6.0",
         "seed": seed,
         "split_at_utc": datetime.now(timezone.utc).isoformat(),
-        "total_journeys": 120,
+        "total_journeys": expected_n,
         "calibration_count": len(calibration_codes),
         "test_count": len(test_codes),
         "calibration_by_cell": CALIBRATION_QUOTAS,

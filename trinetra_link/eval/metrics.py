@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-import math
+from trinetra_link.topology import STAGE_LABELS
+
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 from scipy import stats
-from sklearn.metrics import confusion_matrix, f1_score
+from sklearn.metrics import f1_score
 
 
 def compute_stage_accuracy(
@@ -35,13 +36,9 @@ def compute_macro_f1(
     target_stages: Optional[List[str]] = None,
 ) -> float:
     """
-    Compute Macro-F1 across stages S1, S2, S3 for determinable journeys.
+    Compute Macro-F1 across all custody stages for determinable journeys.
     """
-    stages = target_stages or [
-        "ATTR_STAGE_FORWARD_TRANSIT",
-        "ATTR_STAGE_CONSUMER_CUSTODY",
-        "ATTR_STAGE_REVERSE_TRANSIT",
-    ]
+    stages = target_stages or list(STAGE_LABELS.values())
     y_true: List[str] = []
     y_pred: List[str] = []
 

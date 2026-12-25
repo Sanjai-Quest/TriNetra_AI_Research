@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import numpy as np
-from typing import Optional
 from trinetra_link.schema.models import Attribution, CheckpointObservation, Journey
+from trinetra_link.topology import CUSTOMER_LABEL, CUSTOMER_STAGE, K, LATER_CPS, STAGE_LABELS
 
 
 def predict_b3_unlinked(journey: Journey) -> Attribution:
@@ -10,9 +10,7 @@ def predict_b3_unlinked(journey: Journey) -> Attribution:
     Baseline B3: All Signals Unlinked ('Detection = Origin').
     Evaluates checkpoints independently against origin CP1.
     Attributes the disruption to the stage ending at the first checkpoint where an anomaly is detected:
-      - Anomaly at CP2 -> Stage S1 (between CP1 and CP2)
-      - Anomaly at CP3 -> Stage S2 (between CP2 and CP3)
-      - Anomaly at CP4 -> Stage S3 (between CP3 and CP4)
+      - Anomaly first at CP k -> Stage S(k-1) (between CP(k-1) and CP k)
     Does not gate evidence quality or verify bounding checkpoint integrity (never abstains on degraded evidence).
     """
     code = journey.journey_code
@@ -28,7 +26,7 @@ def predict_b3_unlinked(journey: Journey) -> Attribution:
 
     w1 = float(np.mean(cp1.weights_g)) if cp1.weights_g else 0.0
 
-    for k in (2, 3, 4):
+    for k in LATER_CPS:
         cp_k = cps_by_index.get(k)
         if cp_k is None:
             continue
@@ -40,8 +38,11 @@ def predict_b3_unlinked(journey: Journey) -> Attribution:
             if cp.cp_index <= k and cp.permitted_packaging_change
         )
 
-        w_k = float(np.mean(cp_k.weights_g)) if cp_k.weights_g else 0.0
-        weight_diff = abs(w_k - w1 - tare_k)
+        # A checkpoint without weights gives no weight evidence (it is not a 0 g reading)
+        if cp_k.weights_g and cp1.weights_g:
+            weight_diff = abs(float(np.mean(cp_k.weights_g)) - w1 - tare_k)
+        else:
+            weight_diff = 0.0
 
         is_weight_anomaly = (weight_diff > 2.0)
         is_seal_anomaly = bool(cp1.seal_qr and cp_k.seal_qr and cp1.seal_qr != cp_k.seal_qr)
@@ -50,11 +51,7 @@ def predict_b3_unlinked(journey: Journey) -> Attribution:
 
         if is_weight_anomaly or is_seal_anomaly or is_serial_anomaly or is_imei_anomaly:
             stage_idx = k - 1
-            stage_map = {
-                1: "ATTR_STAGE_FORWARD_TRANSIT",
-                2: "ATTR_STAGE_CONSUMER_CUSTODY",
-                3: "ATTR_STAGE_REVERSE_TRANSIT",
-            }
+            stage_map = STAGE_LABELS
             stage_label = stage_map.get(stage_idx, f"ATTR_STAGE_{stage_idx}")
             return Attribution(
                 journey_code=code,
@@ -70,6 +67,6 @@ def predict_b3_unlinked(journey: Journey) -> Attribution:
     return Attribution(
         journey_code=code,
         label="ATTR_CONFIRMED_LEGITIMATE",
-        interval=[1, 4],
+        interval=[1, K],
         rationale_text="Baseline B3: No checkpoint exhibited anomaly above threshold; classified as legitimate.",
     )

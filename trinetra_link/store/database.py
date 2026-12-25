@@ -9,12 +9,11 @@ from trinetra_link.config import DATA_DIR, RESTRICTED_DATA_DIR
 from trinetra_link.schema.models import (
     Attribution,
     CheckpointObservation,
-    GroundTruth,
     ImageRef,
     Journey,
     QualityReport,
     ReconcileResult,
-    StagingLogEntry,
+    SealObservation,
 )
 from trinetra_link.store.tables import (
     AttributionRecord,
@@ -22,7 +21,6 @@ from trinetra_link.store.tables import (
     JourneyRecord,
     QualityRecord,
     ReconcileRecord,
-    StagingTruthRecord,
 )
 
 DEFAULT_DB_PATH = DATA_DIR / "trinetra_store.sqlite"
@@ -40,6 +38,19 @@ class Store:
 
     def _init_db(self) -> None:
         SQLModel.metadata.create_all(self.engine)
+        self._add_missing_columns()
+
+    def _add_missing_columns(self) -> None:
+        """Upgrade stores created before the evidence chain existed (adds nullable columns only)."""
+        from sqlalchemy import text
+
+        with self.engine.begin() as conn:
+            cols = {row[1] for row in conn.execute(text("PRAGMA table_info(checkpoints)"))}
+            for name, sql_type in (("prev_record_hash", "VARCHAR"), ("record_hash", "VARCHAR"),
+                                   ("received_at_utc", "DATETIME"), ("operator_role", "VARCHAR"),
+                                   ("location_check", "VARCHAR")):
+                if cols and name not in cols:
+                    conn.execute(text(f"ALTER TABLE checkpoints ADD COLUMN {name} {sql_type}"))
 
     def insert_journey(self, journey: Journey) -> None:
         with Session(self.engine) as session:
@@ -104,13 +115,21 @@ class Store:
                 scale_status=cp.scale_status,
                 calibration_date=cp.calibration_date,
                 images_json=json.dumps([img.model_dump() for img in cp.images]),
+                seals_json=json.dumps([s.model_dump() for s in cp.seals]),
                 seal_qr=cp.seal_qr,
                 serial=cp.serial,
                 imei=cp.imei,
                 carrier_log=cp.carrier_log,
+                identifier_source=cp.identifier_source,
+                glare_reported=cp.glare_reported,
                 permitted_packaging_change=cp.permitted_packaging_change,
                 tare_delta_g=cp.tare_delta_g,
                 app_version=cp.app_version,
+                received_at_utc=cp.received_at_utc,
+                operator_role=cp.operator_role,
+                location_check=cp.location_check,
+                prev_record_hash=cp.prev_record_hash,
+                record_hash=cp.record_hash,
             )
             session.add(rec)
             session.commit()
@@ -125,6 +144,8 @@ class Store:
             for r in records:
                 images_raw = json.loads(r.images_json)
                 images = [ImageRef(**img) for img in images_raw]
+                seals_raw = json.loads(r.seals_json) if getattr(r, "seals_json", None) else []
+                seals = [SealObservation(**s) for s in seals_raw]
                 result.append(
                     CheckpointObservation(
                         journey_code=r.journey_code,
@@ -137,13 +158,21 @@ class Store:
                         scale_status=r.scale_status,
                         calibration_date=r.calibration_date,
                         images=images,
+                        seals=seals,
                         seal_qr=r.seal_qr,
                         serial=r.serial,
                         imei=r.imei,
                         carrier_log=r.carrier_log,
+                        identifier_source=getattr(r, "identifier_source", None),
+                        glare_reported=getattr(r, "glare_reported", None),
                         permitted_packaging_change=r.permitted_packaging_change,
                         tare_delta_g=r.tare_delta_g,
                         app_version=r.app_version,
+                        received_at_utc=getattr(r, "received_at_utc", None),
+                        operator_role=getattr(r, "operator_role", None),
+                        location_check=getattr(r, "location_check", None),
+                        prev_record_hash=getattr(r, "prev_record_hash", None),
+                        record_hash=getattr(r, "record_hash", None),
                     )
                 )
             return result

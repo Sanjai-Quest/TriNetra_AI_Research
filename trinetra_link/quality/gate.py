@@ -7,9 +7,11 @@ import numpy as np
 from trinetra_link.config import load_quality_config
 from trinetra_link.quality.features import (
     compute_image_quality_features,
+    score_photo,
     evaluate_scale_readings,
     evaluate_temporal_order,
 )
+from trinetra_link.quality.provenance import glare_reported, identifiers_independent_of_photos
 from trinetra_link.schema.models import CheckpointObservation, QualityReport
 
 
@@ -93,56 +95,32 @@ class QualityGate:
 
                 # Image pixels check if image array is passed or exists
                 img_arr = None
+                cached_feats = None
                 if image_arrays and img_ref.side in image_arrays:
                     img_arr = image_arrays[img_ref.side]
+                elif img_ref.path and str(img_ref.path) in _IMAGE_FEATS_CACHE:
+                    cached_feats = _IMAGE_FEATS_CACHE[str(img_ref.path)]  # skip re-reading the file
                 elif Path(img_ref.path).exists():
                     import cv2
                     img_arr = cv2.imread(str(img_ref.path))
 
-                if img_arr is not None:
+                if img_arr is not None or cached_feats is not None:
                     use_cache = (image_arrays is None) and bool(img_ref.path)
                     cache_key = str(img_ref.path) if use_cache else ""
-                    if use_cache and cache_key in _IMAGE_FEATS_CACHE:
+                    if cached_feats is not None:
+                        feats = cached_feats
+                    elif use_cache and cache_key in _IMAGE_FEATS_CACHE:
                         feats = _IMAGE_FEATS_CACHE[cache_key]
                     else:
                         feats = compute_image_quality_features(img_arr, exif_exposure=img_ref.exposure)
                         if use_cache and cache_key:
                             _IMAGE_FEATS_CACHE[cache_key] = feats
-                    # Luminance gate
-                    lum = feats["mean_luminance"]
-                    min_l = img_cfg.get("min_luminance", 30.0)
-                    max_l = img_cfg.get("max_luminance", 240.0)
-                    if lum < min_l:
-                        lum_score = max(0.0, lum / min_l)
-                        reasons.append(f"Image '{img_ref.side}' underexposed / dark (lum={lum:.1f})")
-                    elif lum > max_l:
-                        lum_score = max(0.0, (255.0 - lum) / (255.0 - max_l))
-                        reasons.append(f"Image '{img_ref.side}' overexposed (lum={lum:.1f})")
-                    else:
-                        lum_score = 1.0
-
-                    # Sharpness / Laplacian variance gate
-                    lap_var = feats["laplacian_variance"]
-                    min_lap = img_cfg.get("min_laplacian_variance", 0.10)
-                    if lap_var < min_lap:
-                        sharp_score = max(0.0, lap_var / min_lap)
-                        reasons.append(f"Image '{img_ref.side}' blurry / out of focus (lap_var={lap_var:.3f})")
-                    else:
-                        sharp_score = 1.0
-
-                    # Specular highlight gate
-                    spec = feats["specular_fraction"]
-                    max_spec = img_cfg.get("max_specular_fraction", 0.15)
-                    if spec > max_spec:
-                        spec_score = max(0.0, 1.0 - (spec - max_spec) / (1.0 - max_spec))
-                        reasons.append(f"Image '{img_ref.side}' high specular glare ({spec * 100:.1f}%)")
-                    else:
-                        spec_score = 1.0
-
-                    img_combined = res_score * lum_score * sharp_score * spec_score
-                    feature_scores[f"q_lum_{img_ref.side}"] = lum_score
-                    feature_scores[f"q_sharp_{img_ref.side}"] = sharp_score
-                    feature_scores[f"q_spec_{img_ref.side}"] = spec_score
+                    scored = score_photo(feats, res_score, img_cfg, side=img_ref.side)
+                    reasons.extend(scored["reasons"])
+                    img_combined = scored["score"]
+                    feature_scores[f"q_lum_{img_ref.side}"] = scored["lum_score"]
+                    feature_scores[f"q_sharp_{img_ref.side}"] = scored["sharp_score"]
+                    feature_scores[f"q_spec_{img_ref.side}"] = scored["spec_score"]
                     image_scores.append(img_combined)
                 else:
                     # Without pixel array available, rely on resolution
@@ -153,7 +131,7 @@ class QualityGate:
                 q_image = float(np.prod(image_scores) ** (1.0 / len(image_scores)))
         q_photo = q_image
         # Glare over defect degrades photo modality trust
-        if "glare" in (observation.carrier_log or "").lower():
+        if glare_reported(observation):
             q_photo = min(q_photo, 0.20)
             reasons.append("Camera glare over defect")
 
@@ -162,7 +140,7 @@ class QualityGate:
 
         # Rule: A checkpoint whose photos are untrusted cannot read seal IDs from photos
         # Seal modality is UNREADABLE there unless the ID was typed by a human
-        is_human_typed = "manual" in (observation.carrier_log or "").lower()
+        is_human_typed = identifiers_independent_of_photos(observation)
         if (q_photo < self.theta) and not is_human_typed:
             q_seal = 0.0
             feature_scores["q_seal"] = 0.0

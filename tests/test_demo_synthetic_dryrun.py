@@ -39,7 +39,7 @@ def test_synthetic_dataset_cell_distribution_and_tags(synthetic_dataset):
     with open(assign_csv, "r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
-    assert len(rows) == 120
+    assert len(rows) == 134
 
     # Verify all journey codes carry "SYN-"
     for r in rows:
@@ -56,7 +56,8 @@ def test_synthetic_dataset_cell_distribution_and_tags(synthetic_dataset):
         "intact": 30,
         "permitted_flyer": 12,
         "forward_transit_damage": 14,
-        "doorstep_substitution": 14,
+        "warehouse_substitution": 14,
+        "last_mile_tamper": 14,
         "customer_tamper": 14,
         "reverse_transit_tamper": 12,
         "degraded_evidence": 12,
@@ -73,11 +74,11 @@ def test_synthetic_split_manifest_stratification(synthetic_dataset):
         data = json.load(f)
 
     assert data["synthetic"] is True
-    assert data["total_journeys"] == 120
-    assert data["calibration_count"] == 24
-    assert data["test_count"] == 96
-    assert len(data["calibration_journey_codes"]) == 24
-    assert len(data["test_journey_codes"]) == 96
+    assert data["total_journeys"] == 134
+    assert data["calibration_count"] == 27
+    assert data["test_count"] == 107
+    assert len(data["calibration_journey_codes"]) == 27
+    assert len(data["test_journey_codes"]) == 107
 
 
 def test_synthetic_degraded_and_glare_handling(synthetic_dataset):
@@ -94,7 +95,7 @@ def test_synthetic_degraded_and_glare_handling(synthetic_dataset):
     assert len(ambiguous_rows) == 12
 
     for r in degraded_rows:
-        assert r["degraded_checkpoint"] in ("cp2", "cp3")
+        assert r["degraded_checkpoint"] in ("cp3", "cp4")
         assert r["degradation_type"] == "scale_error"
 
     for r in ambiguous_rows:
@@ -132,7 +133,6 @@ def test_evaluator_watermarks_when_allowed(synthetic_dataset, tmp_path):
         b_bootstrap=50,  # Fast resamples for test
         allow_synthetic_dry_run=True,
         is_demo_run=True,
-        skip_llm_if_no_key=True,
     )
 
     csv_path = Path(res["artifacts"]["csv_table"])
@@ -181,7 +181,7 @@ def test_viewer_demo_mode_api_and_blinding():
     detail = det_resp.json()
     assert detail["journey_code"] == first_code
     assert detail["is_synthetic"] is True
-    assert len(detail["checkpoints"]) == 4
+    assert len(detail["checkpoints"]) == 5
 
     # Blinding guarantee: restricted staging fields must NEVER leak
     leakage_keys = {

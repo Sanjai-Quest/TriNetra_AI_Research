@@ -64,6 +64,12 @@
       "default": null,
       "description": "Normative operational decision e.g. DEC_REFUND",
       "title": "Decision"
+    },
+    "breach_depth": {
+      "default": "none",
+      "description": "none, L1_only, box_entered, full_substitution",
+      "title": "Breach Depth",
+      "type": "string"
     }
   },
   "required": [

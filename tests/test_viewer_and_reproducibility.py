@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
@@ -79,7 +77,7 @@ def test_viewer_weight_trace_uncertainty_bands(viewer_client: TestClient):
     if resp.status_code == 200:
         data = resp.json()
         trace = data.get("weight_trace", [])
-        assert len(trace) == 4
+        assert len(trace) == 5
         for cp in trace:
             assert "mean_weight_g" in cp
             assert "lower_bound_g" in cp

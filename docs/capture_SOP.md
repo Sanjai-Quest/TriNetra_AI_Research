@@ -1,23 +1,28 @@
 # TriNetra-Link: Checkpoint Physical Capture Standard Operating Procedure (SOP)
 
-**Document Version:** 2.6.0  
-**Target:** Physical Checkpoints CP1, CP2, CP3, CP4  
+**Document Version:** 3.0.0  
+**Target:** Physical Checkpoints CP1 to CP5  
 **Applies to:** Field Operators, Staging Coordinators, and Ingest Clients  
 
 ---
 
 ## 1. Objective and Core Principles
 
-This SOP defines the standardized, non-fabricable physical observation procedure across all four physical journey checkpoints:
-- **CP1:** Origin Dispatch (Merchant / Vendor Staging Facility)
-- **CP2:** Intermediate Transit Hub (Line-haul Handover)
-- **CP3:** Destination Delivery Hub (Last-mile Dispatch)
-- **CP4:** Doorstep Delivery / Customer Return Handover
+This SOP defines the standardized, non-fabricable physical observation procedure across all five physical journey checkpoints (protocol v3.0):
+- **CP1:** Origin hub intake (seller dispatch), before forward transit. Reference observation for every comparison. Recorded by origin hub staff.
+- **CP2:** Warehouse (the carrier's sorting hub), after line-haul. Closes stage **S1** (forward transit). Recorded by warehouse staff.
+- **CP3:** Delivery handover to the customer, recorded by the delivery agent before the customer takes the parcel. Closes stage **S2** (last mile, the delivery agent).
+- **CP4:** Return pickup from the customer, recorded by the pickup agent when the return is collected. Closes stage **S3** (customer custody only).
+- **CP5:** Return hub, after reverse transit. Closes stage **S4** (reverse transit). Recorded by return hub staff.
+
+The forward flyer seal (L1_FWD) is recorded from CP1 to CP3; the customer opens it. The return flyer seal (L1_RET) is applied at CP4 and recorded at CP4 and CP5.
+
+These definitions match the protocol (v3.0, which supersedes v2.5 and v2.6) and the pipeline: an anomaly first seen at CP(k+1) after an intact CP(k) is attributed to stage S(k).
 
 **Key Mandates:**
 1. Zero simulated or invented measurements. Every weight, photo, and serial number must reflect genuine empirical capture.
 2. In the absence of automated BLE telemetry, records must be entered truthfully with `scale_status = MANUAL`.
-3. Checkpoints must be recorded in strict chronological sequence ($CP1 \to CP2 \to CP3 \to CP4$).
+3. Checkpoints must be recorded in strict chronological sequence ($CP1 \to CP2 \to CP3 \to CP4 \to CP5$).
 
 ---
 
@@ -89,8 +94,10 @@ In operational logistics, legitimate package reinforcement (e.g. carrier adding 
 ## 5. Security Seal and Unit Identity
 
 1. **Security Seal QR:** Scan or transcribe the alphanumeric payload of the tamper-evident security seal. If the seal has been cut, re-taped, peeled, or substituted, record the new seal payload and add custody notes.
-2. **Serial Number:** Record the external barcode serial number on the manufacturer label.
-3. **IMEI:** For cellular devices, verify IMEI matches expected documentation.
+2. **Layered seals:** For each layer (L1_FWD flyer seal, L1_RET return flyer seal from CP4, L2_BOX carton seal, L3_ITEM item seal) enter the ID read and its state (INTACT, TORN, MISSING, UNREADABLE). Leave a layer blank if it was not inspected; it is then scored as unknown, never as intact.
+3. **Identifier source:** Under *How were seal, serial and IMEI obtained?* choose **Scanned** or **Typed from the label** when they were read directly from the parcel, and **Read off the photos** only when they came from the photos. Set *Glare over a seal or defect?* to **Yes** whenever reflections hid part of a surface, even after re-capture.
+4. **Serial Number:** Record the external barcode serial number on the manufacturer label.
+5. **IMEI:** For cellular devices, verify IMEI matches expected documentation.
 
 ---
 
@@ -102,5 +109,5 @@ In operational logistics, legitimate package reinforcement (e.g. carrier adding 
 | **Quality Gate Warning: Blurry / Out of Focus** | Tap screen to refocus on package printed text. Hold camera steady; re-snap. |
 | **Quality Gate Warning: High Specular Glare** | Tilt camera $10^\circ$ to prevent directional reflection off packing tape. |
 | **Scale Spread Exceeds 2.0g** | Check for draft, cord tension, or uneven feet. Re-tare scale and re-weigh. |
-| **Network Failure during Ingest Upload** | Photos and metadata are buffered locally in browser. Retry submission when connected. |
+| **Network Failure during Ingest Upload** | The capture page does not buffer offline. Keep the page open, restore the connection and press Submit again; if the page was closed, re-capture the checkpoint and note it in the custody log. |
 | **Server Rejection: Hash Mismatch** | Local file corrupted during transmission. Re-submit form. |

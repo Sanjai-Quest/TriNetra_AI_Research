@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
-import os
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional
 import matplotlib
 matplotlib.use("Agg")  # non-interactive backend — no Tk/display needed
 import matplotlib.pyplot as plt
@@ -13,7 +12,6 @@ import numpy as np
 from trinetra_link.baselines.b1_cp4 import predict_b1_cp4
 from trinetra_link.baselines.b2_endpoints import predict_b2_endpoints
 from trinetra_link.baselines.b3_unlinked import predict_b3_unlinked
-from trinetra_link.baselines.b4_llm_judge import predict_b4_llm_judge
 from trinetra_link.baselines.b5_v3_rules import predict_b5_v3_rules
 from trinetra_link.config import DERIVED_DATA_DIR, REPO_ROOT, RESULTS_DIR
 from trinetra_link.eval.metrics import (
@@ -25,10 +23,12 @@ from trinetra_link.eval.metrics import (
     compute_stage_accuracy,
     exact_mcnemar_test,
 )
+from trinetra_link.eval.loading import SELF_TEST_WATERMARK, load_evaluation_journeys
 from trinetra_link.eval.pipeline import canonicalize_label, predict_trinetra_link
 from trinetra_link.schema.models import CheckpointObservation, ImageRef, Journey
 from trinetra_link.staging.determinability import derive_ground_truth, get_determinability_rule_hash
 from trinetra_link.staging.log import load_staging_log
+from trinetra_link.topology import ALL_CPS, CUSTOMER_LABEL, DOORSTEP_CPS
 
 
 def generate_benchmark_journey_from_staging(
@@ -61,7 +61,7 @@ def generate_benchmark_journey_from_staging(
         except ValueError:
             pass
 
-    for k in (1, 2, 3, 4):
+    for k in ALL_CPS:
         # Permitted tare change at CP2 if permitted_flyer
         is_permitted = (cell == "permitted_flyer" and k == 2)
         if is_permitted:
@@ -71,7 +71,7 @@ def generate_benchmark_journey_from_staging(
         if tamper_stage > 0 and k > tamper_stage:
             if cell == "forward_transit_damage":
                 w_curr -= 4.5  # Weight loss from carton rupture
-            elif cell in ("doorstep_substitution", "customer_tamper", "reverse_transit_tamper"):
+            elif cell in ("warehouse_substitution", "last_mile_tamper", "customer_tamper", "reverse_transit_tamper"):
                 w_curr -= 35.0  # Item substituted with lighter surrogate
 
         # Noise around current weight
@@ -80,7 +80,7 @@ def generate_benchmark_journey_from_staging(
 
         # Seal QR
         seal = "SEAL-2026-ORIG"
-        if tamper_stage > 0 and k > tamper_stage and cell in ("doorstep_substitution", "customer_tamper"):
+        if tamper_stage > 0 and k > tamper_stage and cell in ("warehouse_substitution", "last_mile_tamper", "customer_tamper"):
             seal = "SEAL-TAMPERED-BROKEN"
 
         # Checkpoint degradation
@@ -124,6 +124,11 @@ def generate_benchmark_journey_from_staging(
     )
 
 
+def fmt_metric(value: Optional[float]) -> str:
+    """Format a metric for tables; None (undefined over an empty group) prints as n/a."""
+    return "n/a" if value is None else f"{value:.4f}"
+
+
 def evaluate_e1(
     split_manifest_path: Optional[Path | str] = None,
     staging_log_path: Optional[Path | str] = None,
@@ -133,9 +138,12 @@ def evaluate_e1(
     b_bootstrap: int = 2000,
     allow_synthetic_dry_run: bool = False,
     is_demo_run: bool = False,
-    skip_llm_if_no_key: bool = False,
     theta: Optional[float] = None,
+    visual_threshold: float = 0.25,
+    visual_method: str = "global",
     mask: str = "full",
+    store_path: Optional[Path | str] = None,
+    allow_label_rebuild: bool = False,
 ) -> Dict[str, Any]:
     """
     Execute Experiment E1: Primary Benchmark Evaluation on the 96-journey test split.
@@ -149,11 +157,14 @@ def evaluate_e1(
       - Exact McNemar paired significance tests
       - Subgroup breakdowns (weight_matched, mass_change_g)
     Supports evidence masking:
-      - 'full': all evidence at CP1-CP4
-      - 'field': weights only at CP1 and CP4; CP2/CP3 keep photos, seals, notes but no weights
+      - 'full': all evidence at every checkpoint
+      - 'field': no weights at the doorstep checkpoints (delivery, pickup); photos, seals, notes kept
     """
     if mask not in ("full", "field"):
         raise ValueError(f"Invalid mask mode '{mask}'. Expected 'full' or 'field'.")
+    if allow_label_rebuild:
+        # A pipeline self-test is never a result: every output carries the not-a-result watermark.
+        is_demo_run = True
 
     rid = run_id or f"e1_{mask}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
     target_dir = Path(output_dir) if output_dir else RESULTS_DIR / rid
@@ -196,18 +207,11 @@ def evaluate_e1(
                 import csv
                 with open(demo_log_csv, "r", encoding="utf-8") as fp:
                     staging_rows = list(csv.DictReader(fp))
-        else:
-            # Load from restricted assignment sheet if log empty
-            assign_csv = REPO_ROOT / "data" / "restricted" / "staging_assignment_120.csv"
-            if assign_csv.exists():
-                import csv
-                with open(assign_csv, "r", encoding="utf-8") as fp:
-                    staging_rows = list(csv.DictReader(fp))
-                    for r in staging_rows:
-                        r["manipulation_interval"] = r.get("target_interval", "none")
+        # Real evaluations never fall back to the planned assignment sheet: ground truth must come
+        # from the filmed staging log of what was actually done.
 
     if not staging_rows:
-        raise FileNotFoundError("Neither staging log nor assignment sheet found in data/restricted/ or demo_data/")
+        raise FileNotFoundError("Staging log not found or empty; ground truth is derived only from the staging log.")
 
     # Filter to test split
     test_staging = [r for r in staging_rows if r["journey_code"] in test_codes]
@@ -253,13 +257,14 @@ def evaluate_e1(
         except Exception:
             pass
 
-    # Optional SQLite store connection for pre-generated synthetic journeys
-    demo_store = None
-    if is_synthetic:
-        from trinetra_link.store.database import Store
-        demo_db_path = REPO_ROOT / "demo_data" / "synthetic_120" / "store.db"
-        if demo_db_path.exists():
-            demo_store = Store(demo_db_path)
+    # Captured journeys come from the SQLite store: the synthetic demo store for dry runs,
+    # otherwise the study store. Label-built journeys are allowed only in a pipeline self-test.
+    if store_path is None and is_synthetic:
+        store_path = REPO_ROOT / "demo_data" / "synthetic_120" / "store.db"
+    loaded_by_code = {
+        j.journey_code: j
+        for j in load_evaluation_journeys(test_staging, store_path=store_path, allow_label_rebuild=allow_label_rebuild)
+    }
 
     # 3. Derive Ground Truth and construct journeys
     ground_truth_labels: List[str] = []
@@ -267,11 +272,13 @@ def evaluate_e1(
     scenario_cells: List[str] = []
     test_journeys: List[Journey] = []
 
-    # Subgroup columns: weight_matched and mass_change_g (read ONLY inside eval/)
+    # Subgroup columns: weight_matched, mass_change_g, seal_action (read ONLY inside eval/)
     has_wm_col = any("weight_matched" in r for r in test_staging)
     has_mc_col = any("mass_change_g" in r for r in test_staging)
+    has_sa_col = any("seal_action" in r for r in test_staging)
     wm_subgroups: List[str] = []
     mc_subgroups: List[str] = []
+    sa_subgroups: List[str] = []
 
     for r in test_staging:
         code = r["journey_code"]
@@ -303,18 +310,20 @@ def evaluate_e1(
             val_mc = "n/a"
         mc_subgroups.append(val_mc)
 
-        loaded_journey = None
-        if demo_store:
-            loaded_journey = demo_store.get_journey(code)
-        if not loaded_journey:
-            loaded_journey = generate_benchmark_journey_from_staging(r)
+        if has_sa_col and r.get("seal_action") is not None and str(r.get("seal_action")).strip() != "":
+            val_sa = str(r.get("seal_action")).strip().lower()
+        else:
+            val_sa = "none"
+        sa_subgroups.append(val_sa)
 
-        # Apply field mask: weights only at CP1 and CP4; CP2/CP3 keep photos, seals, notes, but no weights
+        loaded_journey = loaded_by_code[code]
+
+        # Apply field mask: no weights at the doorstep checkpoints; photos, seals and notes kept
         if mask == "field":
             masked_cps = []
             for cp in loaded_journey.checkpoints:
                 cp_copy = cp.model_copy(deep=True)
-                if cp_copy.cp_index in (2, 3):
+                if cp_copy.cp_index in DOORSTEP_CPS:
                     cp_copy.weights_g = []
                 masked_cps.append(cp_copy)
             loaded_journey = Journey(
@@ -328,20 +337,13 @@ def evaluate_e1(
     # 4. Method Evaluators
     active_theta = theta if theta is not None else 0.70
     methods: Dict[str, Callable[[Journey], Any]] = {
-        "TriNetra-Link (Alg 1)": lambda j: predict_trinetra_link(j, mode="algorithm1", theta=active_theta, scales_config=scales_config, scales_path=sc_path),
-        "TriNetra-Link (Bayes)": lambda j: predict_trinetra_link(j, mode="bayes", theta=active_theta, scales_config=scales_config, scales_path=sc_path),
+        "TriNetra-Link (Alg 1)": lambda j: predict_trinetra_link(j, mode="algorithm1", theta=active_theta, visual_threshold=visual_threshold, visual_method=visual_method, scales_config=scales_config, scales_path=sc_path),
+        "TriNetra-Link (Bayes)": lambda j: predict_trinetra_link(j, mode="bayes", theta=active_theta, visual_threshold=visual_threshold, visual_method=visual_method, scales_config=scales_config, scales_path=sc_path),
         "B1 (CP4-only)": predict_b1_cp4,
         "B2 (Endpoints CP1+CP4)": predict_b2_endpoints,
         "B3 (Detection=Origin)": predict_b3_unlinked,
         "B5 (V3 Rules)": predict_b5_v3_rules,
     }
-
-    # Include LLM Judge baseline ONLY when GROQ_API_KEY is present
-    has_groq_key = bool(os.environ.get("GROQ_API_KEY"))
-    if has_groq_key:
-        methods["B4 (LLM Judge)"] = predict_b4_llm_judge
-    else:
-        print("[INFO] Baseline B4 (LLM Judge) SKIPPED: GROQ_API_KEY is missing. No predictions or table row produced.")
 
     results_table: List[Dict[str, Any]] = []
     method_predictions: Dict[str, List[str]] = {}
@@ -408,11 +410,30 @@ def evaluate_e1(
     # 6. Per-cell and Subgroup accuracy breakdowns
     per_cell_breakdown = compute_per_cell_breakdown(ref_preds, ground_truth_labels, scenario_cells)
 
+    # Customer misattribution: tampered journeys whose true stage is not customer custody (S2),
+    # and non-determinable journeys, that a method nevertheless attributes to the customer.
+    customer_misattribution: Dict[str, Any] = {}
+    outside_s2 = [
+        i for i, (gt, om) in enumerate(zip(ground_truth_labels, omega_stars))
+        if om == "OBS_DETERMINABLE" and gt.startswith("ATTR_STAGE") and gt != CUSTOMER_LABEL
+    ]
+    non_det = [i for i, om in enumerate(omega_stars) if om != "OBS_DETERMINABLE"]
+    for m_name, preds_m in method_predictions.items():
+        blamed_det = sum(1 for i in outside_s2 if preds_m[i] == CUSTOMER_LABEL)
+        blamed_non_det = sum(1 for i in non_det if preds_m[i] == CUSTOMER_LABEL)
+        customer_misattribution[m_name] = {
+            "tampered_outside_s2": len(outside_s2),
+            "blamed_on_customer": blamed_det,
+            "non_determinable": len(non_det),
+            "non_determinable_blamed_on_customer": blamed_non_det,
+        }
+
     # Subgroup metrics: evaluate every method by weight_matched and mass_change_g bucket
     subgroup_table: List[Dict[str, Any]] = []
     subgroups_to_eval = [
         ("weight_matched", sorted(list(set(wm_subgroups))), wm_subgroups),
         ("mass_change_g", sorted(list(set(mc_subgroups))), mc_subgroups),
+        ("seal_action", sorted(list(set(sa_subgroups))), sa_subgroups),
     ]
 
     for sg_name, sg_distinct, sg_assigned in subgroups_to_eval:
@@ -434,16 +455,19 @@ def evaluate_e1(
                 s_abs = compute_abstention_metrics(sub_preds, sub_gts, sub_omegas)
                 _, _, s_aurc = compute_risk_coverage_curve(sub_preds, sub_confs, sub_gts, sub_omegas)
 
+                # A metric over an empty group is undefined: report None ("n/a"), never 0.000 or 1.000
+                has_det = s_n_det > 0
+                has_non_det = s_abs["non_det_total"] > 0
                 subgroup_table.append({
                     "subgroup_dimension": sg_name,
                     "subgroup_value": sg_val,
                     "method": m_name,
-                    "stage_acc_det": s_acc,
-                    "macro_f1_s1_s3": s_f1,
-                    "aar_non_det": s_abs["aar"],
-                    "ubr_non_det": s_abs["ubr"],
-                    "uar_det": s_abs["uar"],
-                    "aurc": s_aurc,
+                    "stage_acc_det": s_acc if has_det else None,
+                    "macro_f1_s1_s3": s_f1 if has_det else None,
+                    "aar_non_det": s_abs["aar"] if has_non_det else None,
+                    "ubr_non_det": s_abs["ubr"] if has_non_det else None,
+                    "uar_det": s_abs["uar"] if has_det else None,
+                    "aurc": s_aurc if has_det else None,
                     "n_total": len(sg_idx),
                     "n_det": s_n_det,
                     "n_correct": s_n_corr,
@@ -514,8 +538,9 @@ def evaluate_e1(
         fp.write("Dimension,Subgroup,Method,Stage Accuracy (DET),Macro-F1 (S1-S3),AAR (Non-DET),UBR (Non-DET),UAR (DET),AURC,N_Total,N_DET\n")
         for s in subgroup_table:
             fp.write(
-                f"{s['subgroup_dimension']},{s['subgroup_value']},{s['method']},{s['stage_acc_det']:.4f},"
-                f"{s['macro_f1_s1_s3']:.4f},{s['aar_non_det']:.4f},{s['ubr_non_det']:.4f},{s['uar_det']:.4f},{s['aurc']:.4f},"
+                f"{s['subgroup_dimension']},{s['subgroup_value']},{s['method']},{fmt_metric(s['stage_acc_det'])},"
+                f"{fmt_metric(s['macro_f1_s1_s3'])},{fmt_metric(s['aar_non_det'])},{fmt_metric(s['ubr_non_det'])},"
+                f"{fmt_metric(s['uar_det'])},{fmt_metric(s['aurc'])},"
                 f"{s['n_total']},{s['n_det']}\n"
             )
 
@@ -559,6 +584,7 @@ def evaluate_e1(
         "bootstrap_iterations": b_bootstrap,
         "results_summary": results_table,
         "subgroup_breakdowns": subgroup_table,
+        "customer_misattribution": customer_misattribution,
         "mcnemar_vs_baselines": mcnemar_results,
         "per_cell_breakdown": per_cell_breakdown,
         "artifacts": {
@@ -573,7 +599,9 @@ def evaluate_e1(
         },
     }
 
-    if is_synthetic or is_demo_run:
+    if allow_label_rebuild:
+        prov["watermark"] = SELF_TEST_WATERMARK
+    elif is_synthetic or is_demo_run:
         prov["watermark"] = "SYNTHETIC DRY RUN — NOT A RESULT"
         prov["synthetic_dry_run"] = True
         prov["disclaimer"] = "Generated from programmatic synthetic demo fixtures. Not an empirical research result."

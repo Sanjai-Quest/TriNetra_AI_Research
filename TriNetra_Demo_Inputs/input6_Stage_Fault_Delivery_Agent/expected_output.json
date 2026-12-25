@@ -1,0 +1,4 @@
+{
+  "label": "ATTR_STAGE_LAST_MILE",
+  "meaning": "Changed between CP2 (warehouse) and CP3 (delivery handover): the delivery agent's stage S2 is responsible. The customer received an already-changed parcel and is cleared."
+}

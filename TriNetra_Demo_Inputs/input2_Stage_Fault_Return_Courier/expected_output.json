@@ -1,0 +1,4 @@
+{
+  "label": "ATTR_STAGE_REVERSE_TRANSIT",
+  "meaning": "Changed between CP4 (return pickup) and CP5 (return hub): the return courier stage S4 is responsible, not the customer."
+}

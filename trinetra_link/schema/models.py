@@ -13,6 +13,10 @@ class ImageRef(BaseModel):
     w: int = Field(..., ge=1, description="Image pixel width")
     h: int = Field(..., ge=1, description="Image pixel height")
     exposure: Optional[float] = Field(default=None, description="EXIF exposure time in seconds if available")
+    captured_at: Optional[str] = Field(default=None, description="Device clock when the photo was taken (ISO 8601 with UTC offset)")
+    lat: Optional[float] = Field(default=None, description="Latitude of the device when the photo was taken (WGS84)")
+    lon: Optional[float] = Field(default=None, description="Longitude of the device when the photo was taken (WGS84)")
+    geo_accuracy_m: Optional[float] = Field(default=None, description="Reported accuracy radius of the location, metres")
 
 
 class SealObservation(BaseModel):
@@ -41,9 +45,31 @@ class CheckpointObservation(BaseModel):
     serial: Optional[str] = Field(default=None, description="Observed serial number")
     imei: Optional[str] = Field(default=None, description="Observed IMEI for serialized cellular hardware")
     carrier_log: Optional[str] = Field(default=None, description="Optional custody carrier log notes")
+    identifier_source: Optional[str] = Field(
+        default=None,
+        description="How seal QR, serial and IMEI were obtained: 'scanned', 'typed' or 'photo' (read off a photo)",
+    )
+    glare_reported: Optional[bool] = Field(
+        default=None, description="Operator reports specular glare over a defect or seal at this checkpoint"
+    )
     permitted_packaging_change: bool = Field(default=False, description="Whether legitimate re-boxing or re-taping occurred")
     tare_delta_g: float = Field(default=0.0, description="Known tare delta in grams for permitted packaging modifications")
     app_version: str = Field(default="2.6.0", description="Software version used for capture")
+    received_at_utc: Optional[datetime] = Field(
+        default=None, description="Server clock when the checkpoint was received (independent of the device clock)"
+    )
+    operator_role: Optional[str] = Field(
+        default=None, description="Role of the logged-in operator who recorded this checkpoint (operator logins only)"
+    )
+    location_check: Optional[str] = Field(
+        default=None, description="Photo location vs the checkpoint's site: 'ok', 'outside:<m>m' or 'unknown'"
+    )
+    prev_record_hash: Optional[str] = Field(
+        default=None, description="Evidence chain: fingerprint of the previous checkpoint record (journey start for CP1)"
+    )
+    record_hash: Optional[str] = Field(
+        default=None, description="Evidence chain: SHA-256 fingerprint of this record's content, photos and previous link"
+    )
 
     @field_validator("weights_g")
     @classmethod

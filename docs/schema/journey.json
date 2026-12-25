@@ -36,7 +36,6 @@
           "items": {
             "type": "number"
           },
-          "minItems": 1,
           "title": "Weights G",
           "type": "array"
         },
@@ -70,6 +69,14 @@
             "$ref": "#/$defs/ImageRef"
           },
           "title": "Images",
+          "type": "array"
+        },
+        "seals": {
+          "description": "Layered seal observations at this checkpoint",
+          "items": {
+            "$ref": "#/$defs/SealObservation"
+          },
+          "title": "Seals",
           "type": "array"
         },
         "seal_qr": {
@@ -124,6 +131,32 @@
           "description": "Optional custody carrier log notes",
           "title": "Carrier Log"
         },
+        "identifier_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How seal QR, serial and IMEI were obtained: 'scanned', 'typed' or 'photo' (read off a photo)",
+          "title": "Identifier Source"
+        },
+        "glare_reported": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Operator reports specular glare over a defect or seal at this checkpoint",
+          "title": "Glare Reported"
+        },
         "permitted_packaging_change": {
           "default": false,
           "description": "Whether legitimate re-boxing or re-taping occurred",
@@ -141,6 +174,46 @@
           "description": "Software version used for capture",
           "title": "App Version",
           "type": "string"
+        },
+        "received_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Server clock when the checkpoint was received (independent of the device clock)",
+          "title": "Received At Utc"
+        },
+        "prev_record_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Evidence chain: fingerprint of the previous checkpoint record (journey start for CP1)",
+          "title": "Prev Record Hash"
+        },
+        "record_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Evidence chain: SHA-256 fingerprint of this record's content, photos and previous link",
+          "title": "Record Hash"
         }
       },
       "required": [
@@ -149,7 +222,6 @@
         "ts_utc",
         "device_id",
         "operator_id",
-        "weights_g",
         "scale_id"
       ],
       "title": "CheckpointObservation",
@@ -197,6 +269,58 @@
           "default": null,
           "description": "EXIF exposure time in seconds if available",
           "title": "Exposure"
+        },
+        "captured_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Device clock when the photo was taken (ISO 8601 with UTC offset)",
+          "title": "Captured At"
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Latitude of the device when the photo was taken (WGS84)",
+          "title": "Lat"
+        },
+        "lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Longitude of the device when the photo was taken (WGS84)",
+          "title": "Lon"
+        },
+        "geo_accuracy_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Reported accuracy radius of the location, metres",
+          "title": "Geo Accuracy M"
         }
       },
       "required": [
@@ -207,6 +331,66 @@
         "h"
       ],
       "title": "ImageRef",
+      "type": "object"
+    },
+    "SealObservation": {
+      "description": "Observation of an individual layered seal (Amendment v2.6, Section 4A).",
+      "properties": {
+        "layer": {
+          "description": "Seal layer: L1_FWD, L1_RET, L2_BOX, or L3_ITEM",
+          "title": "Layer",
+          "type": "string"
+        },
+        "seal_id_read": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Decoded or OCR read ID of the seal",
+          "title": "Seal Id Read"
+        },
+        "state": {
+          "default": "INTACT",
+          "description": "Seal physical state: INTACT, TORN, MISSING, or UNREADABLE",
+          "title": "State",
+          "type": "string"
+        },
+        "photo_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Repository-relative path to photo showing this seal",
+          "title": "Photo Path"
+        },
+        "photo_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "SHA-256 digest of the seal photo",
+          "title": "Photo Sha256"
+        }
+      },
+      "required": [
+        "layer"
+      ],
+      "title": "SealObservation",
       "type": "object"
     }
   },

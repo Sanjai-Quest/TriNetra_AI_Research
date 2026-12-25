@@ -3,7 +3,7 @@ from __future__ import annotations
 import csv
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 
 from trinetra_link.config import RESTRICTED_DATA_DIR
@@ -30,8 +30,8 @@ class StagingLogRecord(BaseModel):
     journey_code: str
     assigned_cell: str
     actual_manipulation: str
-    manipulation_interval: str = Field(..., description="S1, S2, S3, or none")
-    degraded_checkpoint: str = Field(default="none", description="none, CP1, CP2, CP3, or CP4")
+    manipulation_interval: str = Field(..., description="S1, S2, S3, S4, or none")
+    degraded_checkpoint: str = Field(default="none", description="none, CP1..CP5")
     degradation_type: str = Field(default="none", description="none, dark, scale_error, blur, missing")
     glare_over_defect: str = Field(default="no", description="yes or no")
     overhead_video_file: Optional[str] = None

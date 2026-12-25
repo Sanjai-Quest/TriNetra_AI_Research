@@ -1,0 +1,2095 @@
+{
+ "mask": "full",
+ "which": "methods",
+ "params": {
+  "local": {
+   "theta": 0.9,
+   "visual_threshold": 0.04,
+   "visual_method": "local",
+   "cal_score": 1.8626,
+   "stage_acc_det": 0.9762,
+   "n_det": 168,
+   "macro_f1": 0.9895,
+   "aar": 0.8864,
+   "ubr": 0.0682,
+   "uar": 0.0119,
+   "n_non_det": 44,
+   "customer_misblame": 0.0052,
+   "false_accusation_legit": 0.0152,
+   "n_calibration": 212
+  },
+  "global": {
+   "theta": 0.5,
+   "visual_threshold": 0.7,
+   "visual_method": "global",
+   "cal_score": 1.7743,
+   "stage_acc_det": 0.9107,
+   "n_det": 168,
+   "macro_f1": 0.9413,
+   "aar": 0.8636,
+   "ubr": 0.0682,
+   "uar": 0.006,
+   "n_non_det": 44,
+   "customer_misblame": 0.0105,
+   "false_accusation_legit": 0.0152,
+   "n_calibration": 212
+  }
+ },
+ "n_test": 268,
+ "table": [
+  {
+   "method": "TriNetra-Link (Alg. 1)",
+   "stage_acc_det": 0.9636,
+   "n_det": 220,
+   "macro_f1": 0.9627,
+   "aar": 1.0,
+   "ubr": 0.0,
+   "uar": 0.0,
+   "n_non_det": 48,
+   "customer_misblame": 0.0042,
+   "false_accusation_legit": 0.0119
+  },
+  {
+   "method": "TriNetra-Link (Bayes)",
+   "stage_acc_det": 0.7409,
+   "n_det": 220,
+   "macro_f1": 0.751,
+   "aar": 0.8958,
+   "ubr": 0.0,
+   "uar": 0.0455,
+   "n_non_det": 48,
+   "customer_misblame": 0.0,
+   "false_accusation_legit": 0.0,
+   "mcnemar_vs_ref": {
+    "ref_only_correct": 51,
+    "other_only_correct": 2,
+    "p": 0.0
+   }
+  },
+  {
+   "method": "TriNetra-Link (Alg. 1, global SSIM)",
+   "stage_acc_det": 0.8864,
+   "n_det": 220,
+   "macro_f1": 0.8984,
+   "aar": 1.0,
+   "ubr": 0.0,
+   "uar": 0.0,
+   "n_non_det": 48,
+   "customer_misblame": 0.0083,
+   "false_accusation_legit": 0.0,
+   "mcnemar_vs_ref": {
+    "ref_only_correct": 21,
+    "other_only_correct": 4,
+    "p": 0.00091
+   }
+  },
+  {
+   "method": "B1 return hub only",
+   "stage_acc_det": 0.4182,
+   "n_det": 220,
+   "macro_f1": 0.0833,
+   "aar": 0.0,
+   "ubr": 0.5417,
+   "uar": 0.0,
+   "n_non_det": 48,
+   "customer_misblame": 0.5083,
+   "false_accusation_legit": 0.1667,
+   "mcnemar_vs_ref": {
+    "ref_only_correct": 123,
+    "other_only_correct": 3,
+    "p": 0.0
+   }
+  },
+  {
+   "method": "B2 endpoints",
+   "stage_acc_det": 0.4273,
+   "n_det": 220,
+   "macro_f1": 0.0833,
+   "aar": 0.0,
+   "ubr": 0.6042,
+   "uar": 0.0,
+   "n_non_det": 48,
+   "customer_misblame": 0.5625,
+   "false_accusation_legit": 0.1667,
+   "mcnemar_vs_ref": {
+    "ref_only_correct": 121,
+    "other_only_correct": 3,
+    "p": 0.0
+   }
+  },
+  {
+   "method": "B3 detection = origin",
+   "stage_acc_det": 0.7,
+   "n_det": 220,
+   "macro_f1": 0.7728,
+   "aar": 0.0,
+   "ubr": 0.7292,
+   "uar": 0.0,
+   "n_non_det": 48,
+   "customer_misblame": 0.1292,
+   "false_accusation_legit": 0.369,
+   "mcnemar_vs_ref": {
+    "ref_only_correct": 62,
+    "other_only_correct": 4,
+    "p": 0.0
+   }
+  },
+  {
+   "method": "B5 legacy rules",
+   "stage_acc_det": 0.6318,
+   "n_det": 220,
+   "macro_f1": 0.6094,
+   "aar": 0.0,
+   "ubr": 0.375,
+   "uar": 0.0,
+   "n_non_det": 48,
+   "customer_misblame": 0.075,
+   "false_accusation_legit": 0.0,
+   "mcnemar_vs_ref": {
+    "ref_only_correct": 77,
+    "other_only_correct": 4,
+    "p": 0.0
+   }
+  }
+ ],
+ "subgroups": {
+  "assigned_cell": {
+   "ambiguous_evidence": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.25,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.25,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.25,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.25,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.5,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.125,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 24
+   },
+   "customer_tamper": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9286,
+     "n_det": 28,
+     "macro_f1": 0.2407,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.5357,
+     "n_det": 28,
+     "macro_f1": 0.1744,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.25,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.9643,
+     "n_det": 28,
+     "macro_f1": 0.2455,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.7857,
+     "n_det": 28,
+     "macro_f1": 0.22,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.8571,
+     "n_det": 28,
+     "macro_f1": 0.2308,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.75,
+     "n_det": 28,
+     "macro_f1": 0.2143,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.5714,
+     "n_det": 28,
+     "macro_f1": 0.1818,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 28
+   },
+   "degraded_evidence": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.7917,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.8333,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.8333,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.9583,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.9583,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.9583,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.6667,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.75,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.75,
+     "false_accusation_legit": 0.0
+    },
+    "n": 24
+   },
+   "forward_transit_damage": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9643,
+     "n_det": 28,
+     "macro_f1": 0.2455,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.0,
+     "n_det": 28,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.25,
+     "n_det": 28,
+     "macro_f1": 0.1,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0714,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.0,
+     "n_det": 28,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.75,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.0,
+     "n_det": 28,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.75,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.6429,
+     "n_det": 28,
+     "macro_f1": 0.1957,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0357,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.0,
+     "n_det": 28,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 28
+   },
+   "intact": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 1.0,
+     "n_det": 60,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 1.0,
+     "n_det": 60,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 1.0,
+     "n_det": 60,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.8667,
+     "n_det": 60,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.1333,
+     "false_accusation_legit": 0.1333
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.8667,
+     "n_det": 60,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.1333,
+     "false_accusation_legit": 0.1333
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.65,
+     "n_det": 60,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.1,
+     "false_accusation_legit": 0.35
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 1.0,
+     "n_det": 60,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 60
+   },
+   "last_mile_tamper": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.8571,
+     "n_det": 28,
+     "macro_f1": 0.2308,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0357,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.6429,
+     "n_det": 28,
+     "macro_f1": 0.1957,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.1071,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.8929,
+     "n_det": 28,
+     "macro_f1": 0.2358,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.0,
+     "n_det": 28,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.75,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.0,
+     "n_det": 28,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.8214,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.6071,
+     "n_det": 28,
+     "macro_f1": 0.1889,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0714,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.3929,
+     "n_det": 28,
+     "macro_f1": 0.141,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 28
+   },
+   "permitted_flyer": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9583,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0417
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 1.0,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 1.0,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.75,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.25,
+     "false_accusation_legit": 0.25
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.75,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.25,
+     "false_accusation_legit": 0.25
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.5833,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0833,
+     "false_accusation_legit": 0.4167
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 1.0,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 24
+   },
+   "reverse_transit_tamper": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 1.0,
+     "n_det": 24,
+     "macro_f1": 0.25,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.75,
+     "n_det": 24,
+     "macro_f1": 0.2143,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 1.0,
+     "n_det": 24,
+     "macro_f1": 0.25,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.0,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.7917,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.0,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.9583,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.7917,
+     "n_det": 24,
+     "macro_f1": 0.2209,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0417,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.625,
+     "n_det": 24,
+     "macro_f1": 0.1923,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 24
+   },
+   "warehouse_substitution": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 1.0,
+     "n_det": 28,
+     "macro_f1": 0.25,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 1.0,
+     "n_det": 28,
+     "macro_f1": 0.25,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 1.0,
+     "n_det": 28,
+     "macro_f1": 0.25,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.0,
+     "n_det": 28,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.75,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.0,
+     "n_det": 28,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.8929,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.9286,
+     "n_det": 28,
+     "macro_f1": 0.2407,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.4643,
+     "n_det": 28,
+     "macro_f1": 0.1585,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 28
+   }
+  },
+  "seal_action": {
+   "all_decoy": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 1.0,
+     "n_det": 28,
+     "macro_f1": 0.25,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 1.0,
+     "n_det": 28,
+     "macro_f1": 0.25,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 1.0,
+     "n_det": 28,
+     "macro_f1": 0.25,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.0,
+     "n_det": 28,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.75,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.0,
+     "n_det": 28,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.8929,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.9286,
+     "n_det": 28,
+     "macro_f1": 0.2407,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.4643,
+     "n_det": 28,
+     "macro_f1": 0.1585,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 28
+   },
+   "cloned": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.6923,
+     "n_det": 13,
+     "macro_f1": 0.55,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 6,
+     "customer_misblame": 0.0714,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.0,
+     "n_det": 13,
+     "macro_f1": 0.0,
+     "aar": 0.1667,
+     "ubr": 0.0,
+     "uar": 0.1538,
+     "n_non_det": 6,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.7692,
+     "n_det": 13,
+     "macro_f1": 0.6389,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 6,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.3846,
+     "n_det": 13,
+     "macro_f1": 0.1562,
+     "aar": 0.0,
+     "ubr": 0.8333,
+     "uar": 0.0,
+     "n_non_det": 6,
+     "customer_misblame": 0.7857,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.3846,
+     "n_det": 13,
+     "macro_f1": 0.1471,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 6,
+     "customer_misblame": 0.9286,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.3846,
+     "n_det": 13,
+     "macro_f1": 0.2833,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 6,
+     "customer_misblame": 0.2857,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.5385,
+     "n_det": 13,
+     "macro_f1": 0.4889,
+     "aar": 0.0,
+     "ubr": 0.8333,
+     "uar": 0.0,
+     "n_non_det": 6,
+     "customer_misblame": 0.3571,
+     "false_accusation_legit": 0.0
+    },
+    "n": 19
+   },
+   "flyer_replaced_logged": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9583,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0417
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 1.0,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 1.0,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.75,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.25,
+     "false_accusation_legit": 0.25
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.75,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.25,
+     "false_accusation_legit": 0.25
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.5833,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0833,
+     "false_accusation_legit": 0.4167
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 1.0,
+     "n_det": 24,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 24
+   },
+   "none": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9886,
+     "n_det": 88,
+     "macro_f1": 0.2455,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.6818,
+     "n_det": 88,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.7614,
+     "n_det": 88,
+     "macro_f1": 0.1,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0227,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.5909,
+     "n_det": 88,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.3295,
+     "false_accusation_legit": 0.1333
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.5909,
+     "n_det": 88,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.3295,
+     "false_accusation_legit": 0.1333
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.6477,
+     "n_det": 88,
+     "macro_f1": 0.1957,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0795,
+     "false_accusation_legit": 0.35
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.6818,
+     "n_det": 88,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 88
+   },
+   "replaced": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9615,
+     "n_det": 26,
+     "macro_f1": 0.7381,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 10,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.8462,
+     "n_det": 26,
+     "macro_f1": 0.6972,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.1154,
+     "n_non_det": 10,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 1.0,
+     "n_det": 26,
+     "macro_f1": 0.75,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 10,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.2692,
+     "n_det": 26,
+     "macro_f1": 0.125,
+     "aar": 0.0,
+     "ubr": 0.9,
+     "uar": 0.0,
+     "n_non_det": 10,
+     "customer_misblame": 0.7692,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.3462,
+     "n_det": 26,
+     "macro_f1": 0.1406,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 10,
+     "customer_misblame": 0.8846,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.8077,
+     "n_det": 26,
+     "macro_f1": 0.6485,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 10,
+     "customer_misblame": 0.3077,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.5385,
+     "n_det": 26,
+     "macro_f1": 0.5267,
+     "aar": 0.0,
+     "ubr": 0.6,
+     "uar": 0.0,
+     "n_non_det": 10,
+     "customer_misblame": 0.2308,
+     "false_accusation_legit": 0.0
+    },
+    "n": 36
+   },
+   "subtle": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 1.0,
+     "n_det": 12,
+     "macro_f1": 0.75,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.25,
+     "n_det": 12,
+     "macro_f1": 0.1875,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.1667,
+     "n_non_det": 24,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.9167,
+     "n_det": 12,
+     "macro_f1": 0.7143,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.25,
+     "n_det": 12,
+     "macro_f1": 0.1,
+     "aar": 0.0,
+     "ubr": 0.25,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.4545,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.25,
+     "n_det": 12,
+     "macro_f1": 0.1,
+     "aar": 0.0,
+     "ubr": 0.25,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.4545,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.9167,
+     "n_det": 12,
+     "macro_f1": 0.7143,
+     "aar": 0.0,
+     "ubr": 0.5,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.0909,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.4167,
+     "n_det": 12,
+     "macro_f1": 0.3222,
+     "aar": 0.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 24,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 36
+   },
+   "torn": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9655,
+     "n_det": 29,
+     "macro_f1": 0.7368,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 8,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.8966,
+     "n_det": 29,
+     "macro_f1": 0.7059,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.1034,
+     "n_non_det": 8,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 1.0,
+     "n_det": 29,
+     "macro_f1": 0.75,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 8,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.2414,
+     "n_det": 29,
+     "macro_f1": 0.1129,
+     "aar": 0.0,
+     "ubr": 0.75,
+     "uar": 0.0,
+     "n_non_det": 8,
+     "customer_misblame": 0.7407,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.2414,
+     "n_det": 29,
+     "macro_f1": 0.1029,
+     "aar": 0.0,
+     "ubr": 0.875,
+     "uar": 0.0,
+     "n_non_det": 8,
+     "customer_misblame": 0.8889,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.6897,
+     "n_det": 29,
+     "macro_f1": 0.595,
+     "aar": 0.0,
+     "ubr": 0.875,
+     "uar": 0.0,
+     "n_non_det": 8,
+     "customer_misblame": 0.2593,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.5517,
+     "n_det": 29,
+     "macro_f1": 0.5264,
+     "aar": 0.0,
+     "ubr": 0.875,
+     "uar": 0.0,
+     "n_non_det": 8,
+     "customer_misblame": 0.2593,
+     "false_accusation_legit": 0.0
+    },
+    "n": 37
+   }
+  },
+  "mass_band": {
+   "0": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.8966,
+     "n_det": 29,
+     "macro_f1": 0.9496,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.6207,
+     "n_det": 29,
+     "macro_f1": 0.7756,
+     "aar": 0.9333,
+     "ubr": 0.0,
+     "uar": 0.1724,
+     "n_non_det": 30,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.8621,
+     "n_det": 29,
+     "macro_f1": 0.9276,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.1034,
+     "n_det": 29,
+     "macro_f1": 0.0938,
+     "aar": 0.0,
+     "ubr": 0.2667,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.24,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.1724,
+     "n_det": 29,
+     "macro_f1": 0.1,
+     "aar": 0.0,
+     "ubr": 0.3667,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.44,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.4483,
+     "n_det": 29,
+     "macro_f1": 0.4981,
+     "aar": 0.0,
+     "ubr": 0.5667,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.16,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.4483,
+     "n_det": 29,
+     "macro_f1": 0.583,
+     "aar": 0.0,
+     "ubr": 0.1667,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.1,
+     "false_accusation_legit": 0.0
+    },
+    "n": 59
+   },
+   "<15": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9444,
+     "n_det": 54,
+     "macro_f1": 0.9329,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 7,
+     "customer_misblame": 0.0175,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.3704,
+     "n_det": 54,
+     "macro_f1": 0.6951,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0556,
+     "n_non_det": 7,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.6111,
+     "n_det": 54,
+     "macro_f1": 0.7929,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 7,
+     "customer_misblame": 0.0351,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.0741,
+     "n_det": 54,
+     "macro_f1": 0.0417,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 7,
+     "customer_misblame": 0.8246,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.0741,
+     "n_det": 54,
+     "macro_f1": 0.0392,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 7,
+     "customer_misblame": 0.8772,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.7407,
+     "n_det": 54,
+     "macro_f1": 0.7365,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 7,
+     "customer_misblame": 0.1228,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.3148,
+     "n_det": 54,
+     "macro_f1": 0.6662,
+     "aar": 0.0,
+     "ubr": 0.5714,
+     "uar": 0.0,
+     "n_non_det": 7,
+     "customer_misblame": 0.0702,
+     "false_accusation_legit": 0.0
+    },
+    "n": 61
+   },
+   ">=15": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9811,
+     "n_det": 53,
+     "macro_f1": 0.9838,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 11,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.7736,
+     "n_det": 53,
+     "macro_f1": 0.8577,
+     "aar": 0.7273,
+     "ubr": 0.0,
+     "uar": 0.0377,
+     "n_non_det": 11,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 1.0,
+     "n_det": 53,
+     "macro_f1": 1.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 11,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.283,
+     "n_det": 53,
+     "macro_f1": 0.1103,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 11,
+     "customer_misblame": 1.0,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.283,
+     "n_det": 53,
+     "macro_f1": 0.1103,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 11,
+     "customer_misblame": 1.0,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.9057,
+     "n_det": 53,
+     "macro_f1": 0.9007,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 11,
+     "customer_misblame": 0.1633,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.4717,
+     "n_det": 53,
+     "macro_f1": 0.6296,
+     "aar": 0.0,
+     "ubr": 0.8182,
+     "uar": 0.0,
+     "n_non_det": 11,
+     "customer_misblame": 0.1837,
+     "false_accusation_legit": 0.0
+    },
+    "n": 64
+   },
+   "n/a": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9881,
+     "n_det": 84,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0119
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 1.0,
+     "n_det": 84,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 1.0,
+     "n_det": 84,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.8333,
+     "n_det": 84,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.1667,
+     "false_accusation_legit": 0.1667
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.8333,
+     "n_det": 84,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.1667,
+     "false_accusation_legit": 0.1667
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.631,
+     "n_det": 84,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0952,
+     "false_accusation_legit": 0.369
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 1.0,
+     "n_det": 84,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 84
+   }
+  },
+  "serial_changed": {
+   "no": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9697,
+     "n_det": 165,
+     "macro_f1": 0.9706,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0119
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.7212,
+     "n_det": 165,
+     "macro_f1": 0.6293,
+     "aar": 0.9667,
+     "ubr": 0.0,
+     "uar": 0.0364,
+     "n_non_det": 30,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.8485,
+     "n_det": 165,
+     "macro_f1": 0.8392,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.0109,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.4727,
+     "n_det": 165,
+     "macro_f1": 0.0548,
+     "aar": 0.0,
+     "ubr": 0.3667,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.4262,
+     "false_accusation_legit": 0.1667
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.4727,
+     "n_det": 165,
+     "macro_f1": 0.0548,
+     "aar": 0.0,
+     "ubr": 0.3667,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.4262,
+     "false_accusation_legit": 0.1667
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.6424,
+     "n_det": 165,
+     "macro_f1": 0.6654,
+     "aar": 0.0,
+     "ubr": 0.5667,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.0984,
+     "false_accusation_legit": 0.369
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.5091,
+     "n_det": 165,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 195
+   },
+   "yes": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9455,
+     "n_det": 55,
+     "macro_f1": 0.9501,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 18,
+     "customer_misblame": 0.0175,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.8,
+     "n_det": 55,
+     "macro_f1": 0.8803,
+     "aar": 0.7778,
+     "ubr": 0.0,
+     "uar": 0.0727,
+     "n_non_det": 18,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 1.0,
+     "n_det": 55,
+     "macro_f1": 1.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 18,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.2545,
+     "n_det": 55,
+     "macro_f1": 0.1186,
+     "aar": 0.0,
+     "ubr": 0.8333,
+     "uar": 0.0,
+     "n_non_det": 18,
+     "customer_misblame": 0.7719,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.2909,
+     "n_det": 55,
+     "macro_f1": 0.1127,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 18,
+     "customer_misblame": 1.0,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.8727,
+     "n_det": 55,
+     "macro_f1": 0.8686,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 18,
+     "customer_misblame": 0.2281,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 1.0,
+     "n_det": 55,
+     "macro_f1": 1.0,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 18,
+     "customer_misblame": 0.3158,
+     "false_accusation_legit": 0.0
+    },
+    "n": 73
+   }
+  },
+  "nuisance": {
+   "any nuisance": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 0,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 0
+   },
+   "no nuisance": {
+    "TriNetra-Link (Alg. 1)": {
+     "stage_acc_det": 0.9636,
+     "n_det": 220,
+     "macro_f1": 0.9627,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 48,
+     "customer_misblame": 0.0042,
+     "false_accusation_legit": 0.0119
+    },
+    "TriNetra-Link (Bayes)": {
+     "stage_acc_det": 0.7409,
+     "n_det": 220,
+     "macro_f1": 0.751,
+     "aar": 0.8958,
+     "ubr": 0.0,
+     "uar": 0.0455,
+     "n_non_det": 48,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "TriNetra-Link (Alg. 1, global SSIM)": {
+     "stage_acc_det": 0.8864,
+     "n_det": 220,
+     "macro_f1": 0.8984,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 48,
+     "customer_misblame": 0.0083,
+     "false_accusation_legit": 0.0
+    },
+    "B1 return hub only": {
+     "stage_acc_det": 0.4182,
+     "n_det": 220,
+     "macro_f1": 0.0833,
+     "aar": 0.0,
+     "ubr": 0.5417,
+     "uar": 0.0,
+     "n_non_det": 48,
+     "customer_misblame": 0.5083,
+     "false_accusation_legit": 0.1667
+    },
+    "B2 endpoints": {
+     "stage_acc_det": 0.4273,
+     "n_det": 220,
+     "macro_f1": 0.0833,
+     "aar": 0.0,
+     "ubr": 0.6042,
+     "uar": 0.0,
+     "n_non_det": 48,
+     "customer_misblame": 0.5625,
+     "false_accusation_legit": 0.1667
+    },
+    "B3 detection = origin": {
+     "stage_acc_det": 0.7,
+     "n_det": 220,
+     "macro_f1": 0.7728,
+     "aar": 0.0,
+     "ubr": 0.7292,
+     "uar": 0.0,
+     "n_non_det": 48,
+     "customer_misblame": 0.1292,
+     "false_accusation_legit": 0.369
+    },
+    "B5 legacy rules": {
+     "stage_acc_det": 0.6318,
+     "n_det": 220,
+     "macro_f1": 0.6094,
+     "aar": 0.0,
+     "ubr": 0.375,
+     "uar": 0.0,
+     "n_non_det": 48,
+     "customer_misblame": 0.075,
+     "false_accusation_legit": 0.0
+    },
+    "n": 268
+   }
+  }
+ },
+ "omega_counts": {
+  "OBS_DEGRADED_INCOMPLETE": 24,
+  "OBS_DETERMINABLE": 220,
+  "OBS_INDISTINGUISHABLE": 24
+ },
+ "watermark": "SIMULATION STUDY \u2014 NOT PHYSICAL DATA",
+ "param": "nuisance_scale",
+ "value": 0.0
+}

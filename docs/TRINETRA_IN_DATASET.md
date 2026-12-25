@@ -208,7 +208,7 @@ data/
 ### 10.4 Experiments
 | Experiment | Uses | Reports |
 |---|---|---|
-| **E1: Method vs. baselines** | 96 test journeys; TriNetra-Link vs. B1 CP4-only, B2 CP1+CP4, B3 "detection = origin", B4 LLM judge (Llama 3.3 via Groq), B5 old V3 serial rules | Stage accuracy (DET journeys), appropriate-abstention rate and unsupported-blame rate (DEG/IND journeys), macro-F1, risk–coverage curve, 95% bootstrap CIs, McNemar tests |
+| **E1: Method vs. baselines** | 96 test journeys; TriNetra-Link vs. B1 CP4-only, B2 CP1+CP4, B3 "detection = origin", B5 old V3 serial rules (B4, an LLM judge, was dropped: decision D-07) | Stage accuracy (DET journeys), appropriate-abstention rate and unsupported-blame rate (DEG/IND journeys), macro-F1, risk–coverage curve, 95% bootstrap CIs, McNemar tests |
 | **E2: Robustness** | The same real test captures, deliberately degraded: a checkpoint removed, blur, darkening, scale drift (5/20/50 g) | How accuracy and abstention change as evidence gets worse |
 | **E3: Ablations** | The same test journeys with one component switched off: no quality gate, no visual check, fixed 2 g weight rule | How much each component contributes |
 

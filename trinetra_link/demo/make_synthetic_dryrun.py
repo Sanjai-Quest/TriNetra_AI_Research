@@ -4,17 +4,17 @@ import csv
 from datetime import datetime, timezone, timedelta
 import hashlib
 import json
-import math
-import os
 from pathlib import Path
 import random
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+from trinetra_link.topology import ALL_CPS, DELIVERY_CP, PICKUP_CP
 
 from trinetra_link.config import REPO_ROOT
-from trinetra_link.schema.models import CheckpointObservation, ImageRef, Journey
+from trinetra_link.schema.models import CheckpointObservation, ImageRef, Journey, SealObservation
 from trinetra_link.staging.assign import CELL_QUOTAS
 from trinetra_link.staging.determinability import derive_ground_truth, get_determinability_rule_hash
 from trinetra_link.staging.split import CALIBRATION_QUOTAS
@@ -117,8 +117,8 @@ def render_synthetic_box_image(
         # Shipping details
         draw.text((170, 175), f"JOURNEY:  {journey_code}", fill=(20, 20, 20))
         draw.text((170, 195), f"SERIAL:   {serial_no}", fill=(20, 20, 20))
-        draw.text((170, 215), f"ORIGIN:   DELHI HUB-01", fill=(60, 60, 60))
-        draw.text((170, 235), f"DEST:     BOM GATEWAY-04", fill=(60, 60, 60))
+        draw.text((170, 215), "ORIGIN:   DELHI HUB-01", fill=(60, 60, 60))
+        draw.text((170, 235), "DEST:     BOM GATEWAY-04", fill=(60, 60, 60))
 
         # Barcode stripes
         bx = 170
@@ -168,17 +168,9 @@ def generate_synthetic_dryrun_dataset(
     seed: int = 777,
 ) -> Dict[str, Any]:
     """
-    Generate synthetic dry-run study dataset of exactly N=120 journeys across the 8 scenario cells:
-      - 30 intact
-      - 12 permitted_flyer
-      - 14 forward_transit_damage
-      - 14 doorstep_substitution
-      - 14 customer_tamper
-      - 12 reverse_transit_tamper
-      - 12 degraded_evidence
-      - 12 ambiguous_evidence
-    Total: 120 journeys, 480 checkpoints.
-    Partitioned into stratified 24 calibration / 96 test split.
+    Generate the synthetic dry-run study dataset: one protocol unit (134 journeys) across the 9 scenario
+    cells of protocol v3.0 (see trinetra_link/staging/assign.py), five checkpoints each, with a stratified
+    calibration / test split.
     All journey codes carry 'SYN-2026-XXXX'.
     All records carry 'synthetic': True.
     Writes strictly to demo_data/synthetic_120/.
@@ -202,7 +194,8 @@ def generate_synthetic_dryrun_dataset(
             })
 
     rng.shuffle(pool)
-    assert len(pool) == 120, f"Expected 120 pooled cells, got {len(pool)}"
+    N = sum(info["count"] for info in CELL_QUOTAS.values())
+    assert len(pool) == N, f"Expected {N} pooled cells, got {len(pool)}"
 
     # 2. Assign unique synthetic journey codes: SYN-2026-0001 .. SYN-2026-0120
     assignment_rows: List[Dict[str, Any]] = []
@@ -216,7 +209,7 @@ def generate_synthetic_dryrun_dataset(
             "synthetic": True,
         })
 
-    # 3. Create Stratified Split (24 Calibration / 96 Test)
+    # 3. Create Stratified Split (calibration quotas per cell)
     by_cell: Dict[str, List[Dict[str, Any]]] = {cell: [] for cell in CELL_QUOTAS}
     for r in assignment_rows:
         by_cell[r["assigned_cell"]].append(r)
@@ -235,8 +228,8 @@ def generate_synthetic_dryrun_dataset(
             test_codes.append(r["journey_code"])
             split_map[r["journey_code"]] = "test"
 
-    assert len(cal_codes) == 24
-    assert len(test_codes) == 96
+    assert len(cal_codes) == sum(CALIBRATION_QUOTAS.values())
+    assert len(test_codes) == N - len(cal_codes)
 
     # 4. Generate Telemetry, Images & Journey Objects
     db_path = target_dir / "store.db"
@@ -274,11 +267,37 @@ def generate_synthetic_dryrun_dataset(
         has_glare = False
 
         if cell == "degraded_evidence":
-            # Bounding checkpoint degraded: alternate between CP2 and CP3
-            degraded_cp = "cp2" if (int(code[-4:]) % 2 == 0) else "cp3"
+            # Bounding checkpoint of the customer stage degraded: alternate between CP3 and CP4
+            degraded_cp = "cp3" if (int(code[-4:]) % 2 == 0) else "cp4"
             degradation_type = "scale_error"
         elif cell == "ambiguous_evidence":
             has_glare = True
+
+        # Seal action, mass change, weight matched (Amendment v2.6, Section 4-6)
+        if cell in ("intact", "forward_transit_damage"):
+            seal_action = "none"
+        elif cell == "permitted_flyer":
+            seal_action = "flyer_replaced_logged"
+        elif cell == "warehouse_substitution":
+            seal_action = "all_decoy"
+        elif cell == "ambiguous_evidence":
+            seal_action = "subtle"
+        elif cell in ("last_mile_tamper", "customer_tamper", "reverse_transit_tamper", "degraded_evidence"):
+            seal_action = rng.choice(["torn", "replaced"])
+        else:
+            seal_action = "none"
+
+        if cell in ("last_mile_tamper", "customer_tamper", "reverse_transit_tamper", "warehouse_substitution",
+                    "degraded_evidence"):
+            mass_val = rng.choice([0, 0, 10, 20, 50, 100, 150])
+            mass_change_g = str(mass_val)
+            weight_matched = "yes" if mass_val == 0 else "no"
+        elif cell == "ambiguous_evidence":
+            mass_change_g = "0"
+            weight_matched = "yes"
+        else:
+            mass_change_g = ""
+            weight_matched = "n/a"
 
         stg_row = {
             "journey_code": code,
@@ -292,6 +311,9 @@ def generate_synthetic_dryrun_dataset(
             "overhead_video_sha256": hashlib.sha256(f"OVERHEAD_SYN_{code}".encode()).hexdigest(),
             "staged_by": "SYNTHETIC_DEMO_GENERATOR",
             "synthetic": "true",
+            "seal_action": seal_action,
+            "weight_matched": weight_matched,
+            "mass_change_g": mass_change_g,
         }
         staging_log_rows.append(stg_row)
 
@@ -307,14 +329,30 @@ def generate_synthetic_dryrun_dataset(
         })
 
         # Generate Checkpoints CP1..CP4
+        # Weights are BOX-ONLY (no flyer tare, tare_delta_g = 0.0 for flyer changes affecting only flyer mass)
         w_curr = w_baseline
-        tare_delta = 15.0 if cell == "permitted_flyer" else 0.0
+        tare_delta = 0.0
         cps: List[CheckpointObservation] = []
         serial_no = f"SN-SYN-{code[-4:]}982"
         imei_no = f"35987102983{code[-4:]}"
         orig_seal = f"SEAL-SYN-{code[-4:]}"
 
-        for k in (1, 2, 3, 4):
+        # Genuine Reference Seal IDs
+        l1_fwd_ref = f"SEAL-FWD-{code[-4:]}"
+        l2_box_ref = f"SEAL-BOX-{code[-4:]}"
+        l3_item_ref = f"TAG-ITM-{code[-4:]}"
+        l1_ret_ref = f"SEAL-RET-{code[-4:]}"
+
+        # Decoy / Replacement Seal IDs
+        new_l1_fwd_id = f"SEAL-NEWFWD-{code[-4:]}"
+        decoy_l1_id = f"SEAL-DEC-L1-{code[-4:]}"
+        decoy_l2_id = f"SEAL-DEC-L2-{code[-4:]}"
+        decoy_l3_id = f"TAG-DEC-L3-{code[-4:]}"
+        repl_l2_id = f"SEAL-REPL-L2-{code[-4:]}"
+        repl_l3_id = f"TAG-REPL-L3-{code[-4:]}"
+        repl_l1_ret_id = f"SEAL-REPL-RET-{code[-4:]}"
+
+        for k in ALL_CPS:
             cp_time = base_time + timedelta(hours=(k - 1) * 3)
 
             # Permitted packaging change at CP2
@@ -325,33 +363,71 @@ def generate_synthetic_dryrun_dataset(
             # Manipulation step
             if tamper_stage > 0 and k > tamper_stage:
                 if cell == "forward_transit_damage":
-                    w_curr -= 5.0  # Weight loss from carton rupture
-                elif cell in ("doorstep_substitution", "customer_tamper", "reverse_transit_tamper", "degraded_evidence"):
-                    w_curr -= 42.0  # Item substituted with lighter surrogate
-                elif cell == "ambiguous_evidence":
-                    pass  # Defect obscured by glare; no weight change
+                    w_curr = max(25.0, w_curr - 5.0)  # Weight loss from carton rupture
+                elif mass_change_g != "" and mass_change_g != "0":
+                    w_curr = max(25.0, w_curr - float(mass_change_g))
+                elif cell in ("warehouse_substitution", "last_mile_tamper", "customer_tamper", "reverse_transit_tamper",
+                              "degraded_evidence"):
+                    # Non weight-matched fallback if mass_change_g is empty
+                    w_curr = max(25.0, w_curr - 42.0)
 
             # Checkpoint degradation flags
             is_cp_degraded = (degraded_cp == f"cp{k}")
-            is_cp_glare = (has_glare and k >= 3)
+            is_cp_glare = (has_glare and k > tamper_stage)
             is_tampered_state = (tamper_stage > 0 and k > tamper_stage)
 
-            # Weights
+            # Weights (BOX-ONLY)
             if is_cp_degraded:
                 scale_status = "ERROR"
                 readings = []  # No weights at degraded checkpoint
             else:
                 scale_status = "OK"
                 noise = np_rng.normal(0.0, scale_sigma, size=3)
-                readings = [round(float(w_curr + n), 2) for n in noise]
+                readings = [round(float(max(1.0, w_curr + n)), 2) for n in noise]
 
-            # Seal identifier
-            if is_tampered_state and cell in ("doorstep_substitution", "customer_tamper", "reverse_transit_tamper", "degraded_evidence"):
-                seal_qr = f"SEAL-VOID-{code[-4:]}"
-            else:
-                seal_qr = orig_seal
+            # Single legacy seal QR stays constant: tampering is carried by the layered seals (L1/L2/L3)
+            # so that the layered-seal reconciler, not a duplicate identifier, has to find it.
+            seal_qr = orig_seal
 
             carrier_notes = "Camera glare over defect" if is_cp_glare else ""
+
+            # Layered seals (protocol v3.0): forward flyer CP1..CP3, return flyer from the pickup (CP4)
+            tampered_here = is_tampered_state and cell != "forward_transit_damage"
+            decoy = cell == "warehouse_substitution" and is_tampered_state
+            if decoy:
+                s_l2 = SealObservation(layer="L2_BOX", seal_id_read=decoy_l2_id, state="INTACT")
+                s_l3 = SealObservation(layer="L3_ITEM", seal_id_read=decoy_l3_id, state="INTACT")
+            elif tampered_here and seal_action == "torn":
+                s_l2 = SealObservation(layer="L2_BOX", seal_id_read=l2_box_ref, state="TORN")
+                s_l3 = SealObservation(layer="L3_ITEM", seal_id_read=None, state="MISSING")
+            elif tampered_here and seal_action == "replaced":
+                s_l2 = SealObservation(layer="L2_BOX", seal_id_read=repl_l2_id, state="INTACT")
+                s_l3 = SealObservation(layer="L3_ITEM", seal_id_read=repl_l3_id, state="INTACT")
+            elif tampered_here and seal_action == "subtle":
+                s_l2 = SealObservation(layer="L2_BOX", seal_id_read=None, state="UNREADABLE")
+                s_l3 = SealObservation(layer="L3_ITEM", seal_id_read=l3_item_ref, state="INTACT")
+            else:
+                s_l2 = SealObservation(layer="L2_BOX", seal_id_read=l2_box_ref, state="INTACT")
+                s_l3 = SealObservation(layer="L3_ITEM", seal_id_read=l3_item_ref, state="INTACT")
+            cp_seals = [s_l2, s_l3]
+            if k <= DELIVERY_CP:
+                fwd_id, fwd_state = l1_fwd_ref, "INTACT"
+                if cell == "permitted_flyer" and k >= 2:
+                    fwd_id = new_l1_fwd_id
+                    if k == 2:
+                        carrier_notes = f"flyer replaced at warehouse, new seal {new_l1_fwd_id}"
+                if decoy:
+                    fwd_id = decoy_l1_id
+                elif tampered_here and tamper_stage < DELIVERY_CP and seal_action == "torn":
+                    fwd_state = "TORN"
+                cp_seals = [SealObservation(layer="L1_FWD", seal_id_read=fwd_id, state=fwd_state)] + cp_seals
+            if k >= PICKUP_CP:
+                ret_id, ret_state = l1_ret_ref, "INTACT"
+                if tampered_here and tamper_stage >= PICKUP_CP and seal_action == "torn":
+                    ret_state = "TORN"
+                elif tampered_here and tamper_stage >= PICKUP_CP and seal_action == "replaced":
+                    ret_id = repl_l1_ret_id
+                cp_seals = [SealObservation(layer="L1_RET", seal_id_read=ret_id, state=ret_state)] + cp_seals
 
             # Render Photos (TOP, LABEL, SEAL)
             cp_images: List[ImageRef] = []
@@ -395,9 +471,11 @@ def generate_synthetic_dryrun_dataset(
                 serial=serial_no,
                 imei=imei_no,
                 carrier_log=carrier_notes,
+                glare_reported=is_cp_glare,
                 permitted_packaging_change=is_permitted,
                 tare_delta_g=tare_delta if is_permitted else 0.0,
                 images=cp_images,
+                seals=cp_seals,
             )
             cps.append(cp_obs)
 
@@ -438,7 +516,7 @@ def generate_synthetic_dryrun_dataset(
             "version": "2.6.0-synthetic",
             "synthetic": True,
             "disclaimer": "SYNTHETIC DEMO ONLY — DO NOT REPORT AS EMPIRICAL RESULTS",
-            "n": 120,
+            "n": N,
             "seed": seed,
             "cell_counts": {k: v["count"] for k, v in CELL_QUOTAS.items()},
             "assignments": assignment_rows,
@@ -449,7 +527,8 @@ def generate_synthetic_dryrun_dataset(
     fieldnames = [
         "journey_code", "assigned_cell", "manipulation_interval", "actual_manipulation",
         "tare_adjusted", "degraded_checkpoint", "degradation_type", "glare_over_defect",
-        "overhead_video_sha256", "staged_by", "synthetic"
+        "overhead_video_sha256", "staged_by", "synthetic",
+        "seal_action", "weight_matched", "mass_change_g"
     ]
     with open(staging_log_csv, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
@@ -463,9 +542,9 @@ def generate_synthetic_dryrun_dataset(
             "version": "2.6.0-synthetic",
             "synthetic": True,
             "disclaimer": "SYNTHETIC DRY RUN — NOT A RESULT",
-            "total_journeys": 120,
-            "calibration_count": 24,
-            "test_count": 96,
+            "total_journeys": N,
+            "calibration_count": len(cal_codes),
+            "test_count": len(test_codes),
             "calibration_journey_codes": sorted(cal_codes),
             "test_journey_codes": sorted(test_codes),
             "split_mapping": split_map,
@@ -524,8 +603,7 @@ def generate_synthetic_dryrun_dataset(
 
 
 if __name__ == "__main__":
-    import sys
-    print("Generating synthetic dry-run study dataset (120 journeys)...")
+    print("Generating synthetic dry-run study dataset (one protocol unit, 134 journeys)...")
     res = generate_synthetic_dryrun_dataset()
     print(f"Generated {res['n_journeys']} synthetic journeys -> {res['output_dir']}")
     print(f"Images rendered: {res['total_images']}")

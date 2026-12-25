@@ -1,0 +1,332 @@
+{
+  "journey_code": "DEMO-EARBUD-0006",
+  "product": "Wireless Earbuds",
+  "SIMULATED": "Demo input generated for illustration. Not a real parcel.",
+  "checkpoints": [
+    {
+      "journey_code": "DEMO-EARBUD-0006",
+      "cp_index": 1,
+      "checkpoint_name": "CP1 Origin hub (seller dispatch)",
+      "ts_utc": "2026-11-10T10:00:00+00:00",
+      "device_id": "DEMO_PHONE_1",
+      "operator_id": "OP_DEMO_1",
+      "weights_g": [
+        130.1,
+        130.65,
+        130.14
+      ],
+      "scale_id": "SCALE_HUB_01",
+      "scale_status": "OK",
+      "seal_qr": "BOX-66095E",
+      "serial": "SN66095E",
+      "imei": null,
+      "identifier_source": "scanned",
+      "glare_reported": false,
+      "permitted_packaging_change": false,
+      "tare_delta_g": 0.0,
+      "seals": [
+        {
+          "layer": "L1_FWD",
+          "seal_id_read": "FWD-66095E",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L2_BOX",
+          "seal_id_read": "BOX-66095E",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L3_ITEM",
+          "seal_id_read": "TAG-66095E",
+          "state": "INTACT"
+        }
+      ],
+      "images": [
+        {
+          "side": "TOP",
+          "path": "images/CP1_TOP.jpg",
+          "sha256": "24f2595ba76f600ce60bdd7222b3640ba2ded61acbe7479ae66872862eb43929",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "LABEL",
+          "path": "images/CP1_LABEL.jpg",
+          "sha256": "9647a1d7482d3529c2e727f01c4111da651bc21a9331908439a69683f5318888",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "SEAL",
+          "path": "images/CP1_SEAL.jpg",
+          "sha256": "160162df61da9ab38fd919f4e8d1cef716d05093f6d34e7f13be22761bec7297",
+          "w": 640,
+          "h": 480
+        }
+      ],
+      "operator_note": "",
+      "prev_record_hash": "0976d2610cc525a4efb52a9cb71289ca58a7042a30a6e8cc07a93301923fbcfd",
+      "record_hash": "a6a396b71e11f89f3e52b424ea64489e7905086e33080239f23dd281f42d3688"
+    },
+    {
+      "journey_code": "DEMO-EARBUD-0006",
+      "cp_index": 2,
+      "checkpoint_name": "CP2 Warehouse (carrier sorting hub)",
+      "ts_utc": "2026-11-11T11:00:00+00:00",
+      "device_id": "DEMO_PHONE_2",
+      "operator_id": "OP_DEMO_2",
+      "weights_g": [
+        129.78,
+        129.74,
+        129.94
+      ],
+      "scale_id": "SCALE_WH_02",
+      "scale_status": "OK",
+      "seal_qr": "BOX-66095E",
+      "serial": "SN66095E",
+      "imei": null,
+      "identifier_source": "scanned",
+      "glare_reported": false,
+      "permitted_packaging_change": false,
+      "tare_delta_g": 0.0,
+      "seals": [
+        {
+          "layer": "L1_FWD",
+          "seal_id_read": "FWD-66095E",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L2_BOX",
+          "seal_id_read": "BOX-66095E",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L3_ITEM",
+          "seal_id_read": "TAG-66095E",
+          "state": "INTACT"
+        }
+      ],
+      "images": [
+        {
+          "side": "TOP",
+          "path": "images/CP2_TOP.jpg",
+          "sha256": "3ff3ac2657ca11e25d75707d87922cbae69a35b40f8a408e57d47cf395ea499a",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "LABEL",
+          "path": "images/CP2_LABEL.jpg",
+          "sha256": "84d85250444d82b0be066051779d9b1390d33726cd43c6c733c55ef0645b9763",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "SEAL",
+          "path": "images/CP2_SEAL.jpg",
+          "sha256": "3566e813fba06fa336c6cb14c50e6bab7f5f286045f12f3d81901031eac5b619",
+          "w": 640,
+          "h": 480
+        }
+      ],
+      "operator_note": "",
+      "prev_record_hash": "a6a396b71e11f89f3e52b424ea64489e7905086e33080239f23dd281f42d3688",
+      "record_hash": "dccbb8072fd66685e2a6fdc3e1575e5407baac91e8e4609e3d99c568f0f7c24c"
+    },
+    {
+      "journey_code": "DEMO-EARBUD-0006",
+      "cp_index": 3,
+      "checkpoint_name": "CP3 Delivery to customer",
+      "ts_utc": "2026-11-12T12:00:00+00:00",
+      "device_id": "DEMO_PHONE_3",
+      "operator_id": "OP_DEMO_3",
+      "weights_g": [
+        97.76,
+        98.12,
+        96.94
+      ],
+      "scale_id": "SCALE_DOOR_03",
+      "scale_status": "OK",
+      "seal_qr": "BOX-66095E",
+      "serial": "SN66095E",
+      "imei": null,
+      "identifier_source": "scanned",
+      "glare_reported": false,
+      "permitted_packaging_change": false,
+      "tare_delta_g": 0.0,
+      "seals": [
+        {
+          "layer": "L1_FWD",
+          "seal_id_read": "FWD-RESEAL1",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L2_BOX",
+          "seal_id_read": "BOX-66095E",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L3_ITEM",
+          "seal_id_read": null,
+          "state": "MISSING"
+        }
+      ],
+      "images": [
+        {
+          "side": "TOP",
+          "path": "images/CP3_TOP.jpg",
+          "sha256": "eb922744bb5d344e0ce0cd4a724a0130186cb4a45ea25d0dfb3f035c4da1d828",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "LABEL",
+          "path": "images/CP3_LABEL.jpg",
+          "sha256": "3f7c7cdb8d94cdf3c61aef950bc613682d9daa831722af8a0ebaaed5cba433d3",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "SEAL",
+          "path": "images/CP3_SEAL.jpg",
+          "sha256": "fec5d5c884aebeb962aeae2cd59613317356a9da67a272004cfef9390c95612b",
+          "w": 640,
+          "h": 480
+        }
+      ],
+      "operator_note": "Forward flyer seal ID differs at handover; item tag missing",
+      "prev_record_hash": "dccbb8072fd66685e2a6fdc3e1575e5407baac91e8e4609e3d99c568f0f7c24c",
+      "record_hash": "3b048ee594c1c72e90db50edc5efbdf400fa2573a528b4b49de5fe87bd911a24"
+    },
+    {
+      "journey_code": "DEMO-EARBUD-0006",
+      "cp_index": 4,
+      "checkpoint_name": "CP4 Return pickup from customer",
+      "ts_utc": "2026-11-19T13:00:00+00:00",
+      "device_id": "DEMO_PHONE_4",
+      "operator_id": "OP_DEMO_4",
+      "weights_g": [
+        97.47,
+        97.45,
+        98.07
+      ],
+      "scale_id": "SCALE_DOOR_04",
+      "scale_status": "OK",
+      "seal_qr": "BOX-66095E",
+      "serial": "SN66095E",
+      "imei": null,
+      "identifier_source": "scanned",
+      "glare_reported": false,
+      "permitted_packaging_change": false,
+      "tare_delta_g": 0.0,
+      "seals": [
+        {
+          "layer": "L1_RET",
+          "seal_id_read": "RET-66095E",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L2_BOX",
+          "seal_id_read": "BOX-66095E",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L3_ITEM",
+          "seal_id_read": null,
+          "state": "MISSING"
+        }
+      ],
+      "images": [
+        {
+          "side": "TOP",
+          "path": "images/CP4_TOP.jpg",
+          "sha256": "55334cf7fc6f6b3e70e7bed5ec82e8eeca5714d5449a41dd7d22c6ce38334122",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "LABEL",
+          "path": "images/CP4_LABEL.jpg",
+          "sha256": "eba43d223442db26ca90fd5de20d521fb15b2496a2cec8a0963e4983c76769f2",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "SEAL",
+          "path": "images/CP4_SEAL.jpg",
+          "sha256": "e69fe44ad71e21d4ad8ef44cc8c81c7eeb4f6963c1d8212fc7d5c092bfd2cda4",
+          "w": 640,
+          "h": 480
+        }
+      ],
+      "operator_note": "",
+      "prev_record_hash": "3b048ee594c1c72e90db50edc5efbdf400fa2573a528b4b49de5fe87bd911a24",
+      "record_hash": "24f59dec0b57f62b319293457a24bdce577eed8202e4a37fa49a84a7ac734f1f"
+    },
+    {
+      "journey_code": "DEMO-EARBUD-0006",
+      "cp_index": 5,
+      "checkpoint_name": "CP5 Return hub",
+      "ts_utc": "2026-11-21T14:00:00+00:00",
+      "device_id": "DEMO_PHONE_5",
+      "operator_id": "OP_DEMO_5",
+      "weights_g": [
+        98.51,
+        97.69,
+        98.21
+      ],
+      "scale_id": "SCALE_RET_05",
+      "scale_status": "OK",
+      "seal_qr": "BOX-66095E",
+      "serial": "SN66095E",
+      "imei": null,
+      "identifier_source": "scanned",
+      "glare_reported": false,
+      "permitted_packaging_change": false,
+      "tare_delta_g": 0.0,
+      "seals": [
+        {
+          "layer": "L1_RET",
+          "seal_id_read": "RET-66095E",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L2_BOX",
+          "seal_id_read": "BOX-66095E",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L3_ITEM",
+          "seal_id_read": null,
+          "state": "MISSING"
+        }
+      ],
+      "images": [
+        {
+          "side": "TOP",
+          "path": "images/CP5_TOP.jpg",
+          "sha256": "951775d6c409021f02b2861cb08ca7c57bdc7450acc3f3cf745af1d5fd39531e",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "LABEL",
+          "path": "images/CP5_LABEL.jpg",
+          "sha256": "1470559c064f945ab4437e4ece45fe8b1a5139836ede8f70ad36c3cb7b934be4",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "SEAL",
+          "path": "images/CP5_SEAL.jpg",
+          "sha256": "5fc9bbe0c83d29257ada8239f048f6496f62089c567311be9e8b666d383f7443",
+          "w": 640,
+          "h": 480
+        }
+      ],
+      "operator_note": "",
+      "prev_record_hash": "24f59dec0b57f62b319293457a24bdce577eed8202e4a37fa49a84a7ac734f1f",
+      "record_hash": "ef2a3b4444e260460f017b313595e52b7c8327345aa5cc2a1c97b6da00df668d"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import Optional
-from trinetra_link.reconcile.identity import ConflictType, DecisionStatus, evaluate_verdict_service_parity
-from trinetra_link.schema.models import Attribution, CheckpointObservation, Journey
+from trinetra_link.reconcile.identity import DecisionStatus, evaluate_verdict_service_parity
+from trinetra_link.schema.models import Attribution, Journey
+from trinetra_link.topology import CUSTOMER_LABEL, CUSTOMER_STAGE, K, LATER_CPS, STAGE_LABELS
 
 
 def predict_b5_v3_rules(journey: Journey) -> Attribution:
@@ -14,20 +14,16 @@ def predict_b5_v3_rules(journey: Journey) -> Attribution:
     cps = {cp.cp_index: cp for cp in journey.checkpoints}
     cp1 = cps.get(1)
 
-    if not cp1 or len(cps) < 4:
+    if not cp1 or len(cps) < K:
         return Attribution(
             journey_code=code,
             label="ATTR_ABSTAIN_DEGRADED",
-            rationale_text="Baseline B5: Incomplete checkpoint sequence (missing CP1 or fewer than 4 checkpoints).",
+            rationale_text="Baseline B5: Incomplete checkpoint sequence (missing CP1 or fewer than K checkpoints).",
         )
 
-    stage_map = {
-        1: "ATTR_STAGE_FORWARD_TRANSIT",
-        2: "ATTR_STAGE_CONSUMER_CUSTODY",
-        3: "ATTR_STAGE_REVERSE_TRANSIT",
-    }
+    stage_map = STAGE_LABELS
 
-    for k in (2, 3, 4):
+    for k in LATER_CPS:
         cp_k = cps.get(k)
         if not cp_k:
             continue
@@ -61,6 +57,6 @@ def predict_b5_v3_rules(journey: Journey) -> Attribution:
     return Attribution(
         journey_code=code,
         label="ATTR_CONFIRMED_LEGITIMATE",
-        interval=[1, 4],
+        interval=[1, K],
         rationale_text="Baseline B5: All V3 serial/IMEI/custody rules satisfied across all checkpoints; classified as legitimate.",
     )

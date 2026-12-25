@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Set
 from trinetra_link.schema.models import Attribution
+from trinetra_link.topology import K, STAGE_LABELS
 
 
 def attribute_interval_algorithm_1(
@@ -9,7 +10,7 @@ def attribute_interval_algorithm_1(
     q_k: Dict[int, float],
     z_k: Dict[int, str],
     theta: float = 0.70,
-    k_max: int = 4,
+    k_max: int = K,
 ) -> Attribution:
     """
     Exact implementation of Algorithm 1: Causal Chain-of-Custody Attribution.
@@ -81,11 +82,7 @@ def attribute_interval_algorithm_1(
         )
 
     # 7. Exact adjacent stage resolution
-    stage_map = {
-        1: "ATTR_STAGE_FORWARD_TRANSIT",
-        2: "ATTR_STAGE_CONSUMER_CUSTODY",
-        3: "ATTR_STAGE_REVERSE_TRANSIT",
-    }
+    stage_map = STAGE_LABELS
     if b == a + 1:
         stage_label = stage_map.get(a, f"ATTR_STAGE_{a}")
         return Attribution(

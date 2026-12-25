@@ -1,27 +1,30 @@
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Optional, Tuple
 from trinetra_link.schema.models import Attribution
+from trinetra_link.topology import K, LABEL_TO_STAGE, STAGE_LABELS
 
-STAGES = [
-    "ATTR_CONFIRMED_LEGITIMATE",
-    "ATTR_STAGE_FORWARD_TRANSIT",
-    "ATTR_STAGE_CONSUMER_CUSTODY",
-    "ATTR_STAGE_REVERSE_TRANSIT",
-]
+STAGES = ["ATTR_CONFIRMED_LEGITIMATE", *STAGE_LABELS.values()]
+
+
+def _stage_index(stage: str) -> int:
+    """Stage number for a stage label (``ATTR_STAGE_*`` or ``[ATTR_]STAGE(k)``), 0 if not a stage."""
+    if stage in LABEL_TO_STAGE:
+        return LABEL_TO_STAGE[stage]
+    for prefix in ("ATTR_STAGE(", "STAGE("):
+        if stage.startswith(prefix) and stage.endswith(")") and stage[len(prefix):-1].isdigit():
+            return int(stage[len(prefix):-1])
+    return 0
 
 
 def get_expected_state(stage: str, cp_index: int) -> str:
     """Expected physical state (INTACT or ANOM) at checkpoint k under stage hypothesis s."""
     if stage in ("ATTR_CONFIRMED_LEGITIMATE", "LEGITIMATE"):
         return "INTACT"
-    if stage in ("ATTR_STAGE_FORWARD_TRANSIT", "ATTR_STAGE(1)", "STAGE(1)"):
-        return "INTACT" if cp_index <= 1 else "ANOM"
-    if stage in ("ATTR_STAGE_CONSUMER_CUSTODY", "ATTR_STAGE(2)", "STAGE(2)"):
-        return "INTACT" if cp_index <= 2 else "ANOM"
-    if stage in ("ATTR_STAGE_REVERSE_TRANSIT", "ATTR_STAGE(3)", "STAGE(3)"):
-        return "INTACT" if cp_index <= 3 else "ANOM"
+    s = _stage_index(stage)
+    if s:
+        return "INTACT" if cp_index <= s else "ANOM"
     return "UNK"
 
 
@@ -44,7 +47,7 @@ def attribute_bayes(
     priors: Optional[Dict[str, float]] = None,
     tpr: float = 0.95,
     fpr: float = 0.05,
-    k_max: int = 4,
+    k_max: int = K,
     modality_evidence: Optional[Dict[int, Dict[str, Tuple[str, float]]]] = None,
 ) -> Attribution:
     """
@@ -92,12 +95,8 @@ def attribute_bayes(
 
     trusted_set = [k for k in range(1, k_max + 1) if q_k.get(k, 0.0) >= theta]
 
-    stage_intervals = {
-        "ATTR_CONFIRMED_LEGITIMATE": [1, k_max],
-        "ATTR_STAGE_FORWARD_TRANSIT": [1, 2],
-        "ATTR_STAGE_CONSUMER_CUSTODY": [2, 3],
-        "ATTR_STAGE_REVERSE_TRANSIT": [3, 4],
-    }
+    stage_intervals = {"ATTR_CONFIRMED_LEGITIMATE": [1, k_max],
+                       **{lab: [s, s + 1] for s, lab in STAGE_LABELS.items()}}
 
     if best_p >= tau:
         # Confident resolution

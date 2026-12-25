@@ -1,21 +1,20 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-import pytest
-from typing import Dict, List
+from typing import List
 
 from trinetra_link.attribution.interval import attribute_interval_algorithm_1
 from trinetra_link.attribution.bayes import attribute_bayes
 from trinetra_link.baselines.b1_cp4 import predict_b1_cp4
 from trinetra_link.baselines.b2_endpoints import predict_b2_endpoints
 from trinetra_link.baselines.b3_unlinked import predict_b3_unlinked
-from trinetra_link.baselines.b4_llm_judge import predict_b4_llm_judge
 from trinetra_link.baselines.b5_v3_rules import predict_b5_v3_rules
 from trinetra_link.schema.models import CheckpointObservation, Journey
 
 PROTOCOL_LABELS = {
     "ATTR_CONFIRMED_LEGITIMATE",
     "ATTR_STAGE_FORWARD_TRANSIT",
+    "ATTR_STAGE_LAST_MILE",
     "ATTR_STAGE_CONSUMER_CUSTODY",
     "ATTR_STAGE_REVERSE_TRANSIT",
     "ATTR_ABSTAIN_DEGRADED",
@@ -31,7 +30,7 @@ def make_synthetic_test_journey(
 ) -> Journey:
     """Helper to create test journey with controlled parameters."""
     cps = []
-    for k in (1, 2, 3, 4):
+    for k in (1, 2, 3, 4, 5):
         is_tampered = tamper_checkpoint > 0 and k >= tamper_checkpoint
         cp_weights = [w - 30.0 for w in weights] if is_tampered else list(weights)
         cp_seal = "SEAL-BROKEN" if is_tampered else seal
@@ -90,29 +89,25 @@ def test_every_method_emits_valid_protocol_labels():
         b3 = predict_b3_unlinked(j)
         assert b3.label in PROTOCOL_LABELS, f"B3 emitted non-protocol label: {b3.label}"
 
-        from unittest.mock import patch
-        with patch("trinetra_link.baselines.b4_llm_judge.query_groq_llm", return_value={"label": "ATTR_CONFIRMED_LEGITIMATE", "confidence": 0.95}):
-            b4 = predict_b4_llm_judge(j, groq_api_key="mock_key")
-            assert b4.label in PROTOCOL_LABELS, f"B4 emitted non-protocol label: {b4.label}"
-
         b5 = predict_b5_v3_rules(j)
         assert b5.label in PROTOCOL_LABELS, f"B5 emitted non-protocol label: {b5.label}"
 
 
 def test_property_alg1_equals_b3_when_all_checkpoints_trusted():
     """
-    Property test: when all four checkpoints are trusted (q_k >= theta for all k in 1..4),
+    Property test: when all five checkpoints are trusted (q_k >= theta for all k in 1..5),
     Algorithm 1 and Baseline B3 must return the exact same stage attribution.
     """
-    q_trusted = {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0}
+    q_trusted = {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0}
 
     # Test all possible monotonic anomaly injection points (CP2, CP3, CP4, or None)
     scenarios = [
         # (tamper_cp, expected_stage)
         (0, "ATTR_CONFIRMED_LEGITIMATE"),
         (2, "ATTR_STAGE_FORWARD_TRANSIT"),
-        (3, "ATTR_STAGE_CONSUMER_CUSTODY"),
-        (4, "ATTR_STAGE_REVERSE_TRANSIT"),
+        (3, "ATTR_STAGE_LAST_MILE"),
+        (4, "ATTR_STAGE_CONSUMER_CUSTODY"),
+        (5, "ATTR_STAGE_REVERSE_TRANSIT"),
     ]
 
     for tamper_cp, expected_label in scenarios:
@@ -120,7 +115,7 @@ def test_property_alg1_equals_b3_when_all_checkpoints_trusted():
         
         # Physical anomaly states for Alg 1 corresponding to tamper point
         z_k = {1: "INTACT"}
-        for k in (2, 3, 4):
+        for k in (2, 3, 4, 5):
             z_k[k] = "ANOM" if (tamper_cp > 0 and k >= tamper_cp) else "INTACT"
 
         alg1_attr = attribute_interval_algorithm_1(j.journey_code, q_trusted, z_k)

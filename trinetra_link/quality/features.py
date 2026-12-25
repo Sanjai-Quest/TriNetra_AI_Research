@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
@@ -66,6 +65,63 @@ def compute_image_quality_features(
         "laplacian_variance": laplacian_var,
         "specular_fraction": specular_fraction,
         "lux_proxy": lux_proxy,
+    }
+
+
+def resolution_score(w: int, h: int, img_cfg: Dict[str, Any]) -> float:
+    """1.0 at or above the minimum resolution, else the shortfall ratio."""
+    min_w, min_h = img_cfg.get("min_width", 640), img_cfg.get("min_height", 480)
+    return 1.0 if (w >= min_w and h >= min_h) else min(w / min_w, h / min_h)
+
+
+def score_photo(feats: Dict[str, float], res_score: float, img_cfg: Dict[str, Any], side: str = "") -> Dict[str, Any]:
+    """Score one photo on brightness, sharpness and glare. The quality gate and the capture-time
+    retake check both use this function, so an operator sees the same rule that the verdict uses.
+
+    Returns score in [0, 1], the per-factor scores, the gate's technical reasons, and plain-language
+    issues with what to do about each.
+    """
+    reasons: List[str] = []
+    issues: List[Dict[str, str]] = []
+    lum = feats["mean_luminance"]
+    min_l, max_l = img_cfg.get("min_luminance", 30.0), img_cfg.get("max_luminance", 240.0)
+    if lum < min_l:
+        lum_score = max(0.0, lum / min_l)
+        reasons.append(f"Image '{side}' underexposed / dark (lum={lum:.1f})")
+        issues.append({"code": "dark", "message": "Photo too dark", "fix": "Turn on more light or move closer to a light source, then retake."})
+    elif lum > max_l:
+        lum_score = max(0.0, (255.0 - lum) / (255.0 - max_l))
+        reasons.append(f"Image '{side}' overexposed (lum={lum:.1f})")
+        issues.append({"code": "bright", "message": "Photo too bright", "fix": "Move away from direct light, then retake."})
+    else:
+        lum_score = 1.0
+
+    lap_var = feats["laplacian_variance"]
+    min_lap = img_cfg.get("min_laplacian_variance", 0.10)
+    if lap_var < min_lap:
+        sharp_score = max(0.0, lap_var / min_lap)
+        reasons.append(f"Image '{side}' blurry / out of focus (lap_var={lap_var:.3f})")
+        issues.append({"code": "blur", "message": "Photo blurry", "fix": "Hold the phone still and let it focus, then retake."})
+    else:
+        sharp_score = 1.0
+
+    spec = feats["specular_fraction"]
+    max_spec = img_cfg.get("max_specular_fraction", 0.15)
+    if spec > max_spec:
+        spec_score = max(0.0, 1.0 - (spec - max_spec) / (1.0 - max_spec))
+        reasons.append(f"Image '{side}' high specular glare ({spec * 100:.1f}%)")
+        issues.append({"code": "glare", "message": "Glare on the photo", "fix": "Tilt the phone or the box so the light does not reflect, then retake."})
+    else:
+        spec_score = 1.0
+
+    if res_score < 1.0:
+        issues.append({"code": "resolution", "message": "Photo resolution too low", "fix": "Use the main camera at full resolution, then retake."})
+
+    return {
+        "score": res_score * lum_score * sharp_score * spec_score,
+        "res_score": res_score, "lum_score": lum_score, "sharp_score": sharp_score, "spec_score": spec_score,
+        "luminance": lum, "laplacian_variance": lap_var, "specular_fraction": spec,
+        "reasons": reasons, "issues": issues,
     }
 
 

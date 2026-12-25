@@ -4,6 +4,8 @@ import hashlib
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from trinetra_link.topology import K, STAGE_LABELS
+
 
 def derive_ground_truth(
     staging_row: Dict[str, Any],
@@ -35,7 +37,7 @@ def derive_ground_truth(
     if has_staged_degradation or is_capture_degraded:
         return ("OBS_DEGRADED_INCOMPLETE", "ATTR_ABSTAIN_DEGRADED", None)
 
-    # Under field mask, intermediate checkpoints (CP2, CP3) have no scale readings.
+    # Under the field mask, the doorstep checkpoints (delivery, pickup) have no scale readings.
     # If a staged manipulation has weight change but no visual or seal tamper,
     # intermediate bounding checkpoints lack the required modality evidence to localize.
     if mask == "field" and interval_raw.startswith("S") and len(interval_raw) >= 2:
@@ -53,14 +55,10 @@ def derive_ground_truth(
 
     # 3. Legitimate / Intact Transit -> CONFIRMED LEGITIMATE
     if interval_raw in ("NONE", "INTACT"):
-        return ("OBS_DETERMINABLE", "ATTR_CONFIRMED_LEGITIMATE", [1, 4])
+        return ("OBS_DETERMINABLE", "ATTR_CONFIRMED_LEGITIMATE", [1, K])
 
     # 4. Determinable Stage Manipulation S_k
-    stage_map = {
-        1: "ATTR_STAGE_FORWARD_TRANSIT",
-        2: "ATTR_STAGE_CONSUMER_CUSTODY",
-        3: "ATTR_STAGE_REVERSE_TRANSIT",
-    }
+    stage_map = STAGE_LABELS
     if interval_raw.startswith("S") and len(interval_raw) >= 2:
         try:
             stage_k = int(interval_raw[1])

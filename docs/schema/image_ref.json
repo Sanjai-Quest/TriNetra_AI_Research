@@ -40,6 +40,58 @@
       "default": null,
       "description": "EXIF exposure time in seconds if available",
       "title": "Exposure"
+    },
+    "captured_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Device clock when the photo was taken (ISO 8601 with UTC offset)",
+      "title": "Captured At"
+    },
+    "lat": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Latitude of the device when the photo was taken (WGS84)",
+      "title": "Lat"
+    },
+    "lon": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Longitude of the device when the photo was taken (WGS84)",
+      "title": "Lon"
+    },
+    "geo_accuracy_m": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Reported accuracy radius of the location, metres",
+      "title": "Geo Accuracy M"
     }
   },
   "required": [

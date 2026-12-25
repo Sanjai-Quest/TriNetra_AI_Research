@@ -1,0 +1,34 @@
+{
+ "local": {
+  "theta": 0.9,
+  "visual_threshold": 0.04,
+  "visual_method": "local",
+  "cal_score": 1.8626,
+  "stage_acc_det": 0.9762,
+  "n_det": 168,
+  "macro_f1": 0.9895,
+  "aar": 0.8864,
+  "ubr": 0.0682,
+  "uar": 0.0119,
+  "n_non_det": 44,
+  "customer_misblame": 0.0052,
+  "false_accusation_legit": 0.0152,
+  "n_calibration": 212
+ },
+ "global": {
+  "theta": 0.5,
+  "visual_threshold": 0.7,
+  "visual_method": "global",
+  "cal_score": 1.7743,
+  "stage_acc_det": 0.9107,
+  "n_det": 168,
+  "macro_f1": 0.9413,
+  "aar": 0.8636,
+  "ubr": 0.0682,
+  "uar": 0.006,
+  "n_non_det": 44,
+  "customer_misblame": 0.0105,
+  "false_accusation_legit": 0.0152,
+  "n_calibration": 212
+ }
+}

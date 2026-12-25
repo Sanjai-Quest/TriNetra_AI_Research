@@ -38,12 +38,12 @@ def test_posterior_monotonicity_in_qk():
 
 
 def test_confident_posterior_resolution():
-    q_k = {1: 0.95, 2: 0.95, 3: 0.95, 4: 0.95}
-    z_k = {1: "INTACT", 2: "INTACT", 3: "ANOM", 4: "ANOM"}
+    q_k = {1: 0.95, 2: 0.95, 3: 0.95, 4: 0.95, 5: 0.95}
+    z_k = {1: "INTACT", 2: "INTACT", 3: "INTACT", 4: "ANOM", 5: "ANOM"}
     res = attribute_bayes("TEST-CONF", q_k, z_k, tau=0.80)
     assert res.label == "ATTR_STAGE_CONSUMER_CUSTODY"
     assert res.posterior["ATTR_STAGE_CONSUMER_CUSTODY"] >= 0.80
-    assert res.interval == [2, 3]
+    assert res.interval == [3, 4]
 
 
 def test_unconfident_posterior_abstains():

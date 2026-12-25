@@ -28,13 +28,21 @@ class CheckpointRecord(SQLModel, table=True):
     scale_status: str
     calibration_date: Optional[str] = None
     images_json: str = Field(default="[]")
+    seals_json: str = Field(default="[]")
     seal_qr: Optional[str] = None
     serial: Optional[str] = None
     imei: Optional[str] = None
     carrier_log: Optional[str] = None
+    identifier_source: Optional[str] = None
+    glare_reported: Optional[bool] = None
     permitted_packaging_change: bool = False
     tare_delta_g: float = 0.0
     app_version: str = "2.6.0"
+    received_at_utc: Optional[datetime] = None
+    operator_role: Optional[str] = None
+    location_check: Optional[str] = None
+    prev_record_hash: Optional[str] = None
+    record_hash: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 

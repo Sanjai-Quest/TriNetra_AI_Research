@@ -15,10 +15,7 @@ from trinetra_link.staging.commit import commit_ground_truth_manifest
 from trinetra_link.staging.determinability import derive_ground_truth, get_determinability_rule_hash
 from trinetra_link.staging.log import StagingLogRecord, append_staging_log_entry, load_staging_log
 from trinetra_link.staging.pilot import (
-    evaluate_checkpoint_capture_quality,
-    evaluate_journey_capture_quality,
     evaluate_pilot_journeys,
-    load_frozen_quality_floors,
 )
 from trinetra_link.staging.split import CALIBRATION_QUOTAS, perform_stratified_split
 
@@ -55,8 +52,8 @@ def test_scale_characterisation_model(tmp_path: Path):
 
 def test_staging_assignment_quotas_and_reproducibility(tmp_path: Path):
     """Verify Amendment v2.6.0 §5 8-cell quotas and seeded reproducibility."""
-    res1 = assign_staging_cells(n=120, seed=42, output_dir=tmp_path / "assign1")
-    assert res1["n"] == 120
+    res1 = assign_staging_cells(n=134, seed=42, output_dir=tmp_path / "assign1")
+    assert res1["n"] == 134
     assert len(res1["sample"]) == 3
 
     # Check generated files
@@ -67,13 +64,13 @@ def test_staging_assignment_quotas_and_reproducibility(tmp_path: Path):
 
     with open(json_path, "r", encoding="utf-8") as f:
         data = json.load(f)
-        assert data["n"] == 120
+        assert data["n"] == 134
         assert data["cell_counts"] == {k: v["count"] for k, v in CELL_QUOTAS.items()}
-        assert sum(data["cell_counts"].values()) == 120
-        assert len(data["assignments"]) == 120
+        assert sum(data["cell_counts"].values()) == 134
+        assert len(data["assignments"]) == 134
 
     # Test seed reproducibility
-    res2 = assign_staging_cells(n=120, seed=42, output_dir=tmp_path / "assign2")
+    res2 = assign_staging_cells(n=134, seed=42, output_dir=tmp_path / "assign2")
     with open(res2["json_path"], "r", encoding="utf-8") as f:
         data2 = json.load(f)
     assert data["assignments"] == data2["assignments"]
@@ -126,7 +123,7 @@ def test_determinability_rule_and_code_hash():
     omega, label, interval = derive_ground_truth({"manipulation_interval": "none"})
     assert omega == "OBS_DETERMINABLE"
     assert label == "ATTR_CONFIRMED_LEGITIMATE"
-    assert interval == [1, 4]
+    assert interval == [1, 5]
 
     # 3. Stage 1 manipulation
     omega, label, interval = derive_ground_truth({"manipulation_interval": "S1"})
@@ -137,14 +134,18 @@ def test_determinability_rule_and_code_hash():
     # 4. Stage 2 manipulation
     omega, label, interval = derive_ground_truth({"manipulation_interval": "S2"})
     assert omega == "OBS_DETERMINABLE"
-    assert label == "ATTR_STAGE_CONSUMER_CUSTODY"
+    assert label == "ATTR_STAGE_LAST_MILE"
     assert interval == [2, 3]
 
-    # 5. Stage 3 manipulation
+    # 5. Stage 3 manipulation (customer custody) and stage 4 (reverse transit)
     omega, label, interval = derive_ground_truth({"manipulation_interval": "S3"})
     assert omega == "OBS_DETERMINABLE"
-    assert label == "ATTR_STAGE_REVERSE_TRANSIT"
+    assert label == "ATTR_STAGE_CONSUMER_CUSTODY"
     assert interval == [3, 4]
+    omega, label, interval = derive_ground_truth({"manipulation_interval": "S4"})
+    assert omega == "OBS_DETERMINABLE"
+    assert label == "ATTR_STAGE_REVERSE_TRANSIT"
+    assert interval == [4, 5]
 
     # 6. Deliberate staged degradation
     omega, label, interval = derive_ground_truth({
@@ -176,7 +177,7 @@ def test_determinability_rule_and_code_hash():
 
 def test_truth_commitment_manifest_gate_g2(tmp_path: Path):
     """Verify cryptographic commitment procedure for Gate G-2."""
-    assign_res = assign_staging_cells(n=120, seed=42, output_dir=tmp_path / "restricted")
+    assign_res = assign_staging_cells(n=134, seed=42, output_dir=tmp_path / "restricted")
     out_manifest = tmp_path / "truth_manifest.json"
 
     res = commit_ground_truth_manifest(
@@ -184,22 +185,22 @@ def test_truth_commitment_manifest_gate_g2(tmp_path: Path):
         salt="test-salt-secret-2026",
         output_manifest_path=out_manifest,
     )
-    assert res["total_committed"] == 120
+    assert res["total_committed"] == 134
     assert len(res["rule_sha256"]) == 64
 
     with open(out_manifest, "r", encoding="utf-8") as f:
         data = json.load(f)
         assert data["gate"] == "G-2"
-        assert data["total_journeys"] == 120
-        assert len(data["journey_commitments"]) == 120
+        assert data["total_journeys"] == 134
+        assert len(data["journey_commitments"]) == 134
         first_commit = data["journey_commitments"][0]
         assert "journey_code" in first_commit
         assert len(first_commit["commitment_hash"]) == 64
 
 
 def test_stratified_split(tmp_path: Path):
-    """Verify 24 calibration / 96 test stratified partition."""
-    assign_res = assign_staging_cells(n=120, seed=42, output_dir=tmp_path / "restricted")
+    """Verify 27 calibration / 107 test stratified partition."""
+    assign_res = assign_staging_cells(n=134, seed=42, output_dir=tmp_path / "restricted")
     split_manifest_path = tmp_path / "split_manifest.json"
 
     split_res = perform_stratified_split(
@@ -207,26 +208,26 @@ def test_stratified_split(tmp_path: Path):
         seed=42,
         output_path=split_manifest_path,
     )
-    assert split_res["calibration_count"] == 24
-    assert split_res["test_count"] == 96
+    assert split_res["calibration_count"] == 27
+    assert split_res["test_count"] == 107
 
     with open(split_manifest_path, "r", encoding="utf-8") as f:
         manifest = json.load(f)
         cal_codes = set(manifest["calibration_journey_codes"])
         test_codes = set(manifest["test_journey_codes"])
-        assert len(cal_codes) == 24
-        assert len(test_codes) == 96
+        assert len(cal_codes) == 27
+        assert len(test_codes) == 107
         # Disjointness
         assert len(cal_codes.intersection(test_codes)) == 0
-        assert len(cal_codes.union(test_codes)) == 120
+        assert len(cal_codes.union(test_codes)) == 134
         assert manifest["calibration_by_cell"] == CALIBRATION_QUOTAS
 
 
 def test_truth_audit_and_cohens_kappa(tmp_path: Path):
     """Verify 25% audit sampling and Cohen's kappa score."""
-    assign_res = assign_staging_cells(n=120, seed=42, output_dir=tmp_path / "restricted")
+    assign_res = assign_staging_cells(n=134, seed=42, output_dir=tmp_path / "restricted")
     sample = sample_journeys_for_audit(sample_fraction=0.25, seed=101, staging_log_path=assign_res["csv_path"])
-    assert len(sample) == 30
+    assert len(sample) == 33  # int(134 * 0.25)
 
     labels_a = ["ATTR_STAGE_FORWARD_TRANSIT", "ATTR_CONFIRMED_LEGITIMATE", "ATTR_ABSTAIN_DEGRADED"]
     labels_b = ["ATTR_STAGE_FORWARD_TRANSIT", "ATTR_CONFIRMED_LEGITIMATE", "ATTR_ABSTAIN_DEGRADED"]
@@ -331,12 +332,12 @@ def test_cli_scale_and_staging_commands(tmp_path: Path):
     assign_dir = tmp_path / "assign"
     res_assign = runner.invoke(app, [
         "staging", "assign",
-        "--n", "120",
+        "--n", "134",
         "--seed", "42",
         "--output-dir", str(assign_dir),
     ])
     assert res_assign.exit_code == 0
-    assert "120 journeys across 8 scenario cells" in res_assign.stdout
+    assert "134 journeys across 9 scenario cells" in res_assign.stdout
 
     # 4. Staging log
     log_file = tmp_path / "staging_log.csv"
@@ -395,9 +396,11 @@ def test_cli_scale_and_staging_commands(tmp_path: Path):
 
     # 9. Pilot check
     floors_out = tmp_path / "frozen_floors.json"
+    # Without a captured pilot file the gate must refuse rather than invent journeys
     res_pilot = runner.invoke(app, [
         "pilot", "check",
         "-o", str(floors_out),
     ])
-    assert res_pilot.exit_code == 0
-    assert "Gate G-3 Status:     PASSED" in res_pilot.stdout
+    assert res_pilot.exit_code == 2
+    assert "Pilot check refused" in res_pilot.output
+    assert not floors_out.exists()

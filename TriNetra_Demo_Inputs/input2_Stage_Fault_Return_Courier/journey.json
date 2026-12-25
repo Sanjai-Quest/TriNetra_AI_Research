@@ -1,0 +1,332 @@
+{
+  "journey_code": "DEMO-PHONE-0002",
+  "product": "Smartphone",
+  "SIMULATED": "Demo input generated for illustration. Not a real parcel.",
+  "checkpoints": [
+    {
+      "journey_code": "DEMO-PHONE-0002",
+      "cp_index": 1,
+      "checkpoint_name": "CP1 Origin hub (seller dispatch)",
+      "ts_utc": "2026-11-10T10:00:00+00:00",
+      "device_id": "DEMO_PHONE_1",
+      "operator_id": "OP_DEMO_1",
+      "weights_g": [
+        295.72,
+        294.71,
+        294.57
+      ],
+      "scale_id": "SCALE_HUB_01",
+      "scale_status": "OK",
+      "seal_qr": "BOX-975256",
+      "serial": "SN975256",
+      "imei": null,
+      "identifier_source": "scanned",
+      "glare_reported": false,
+      "permitted_packaging_change": false,
+      "tare_delta_g": 0.0,
+      "seals": [
+        {
+          "layer": "L1_FWD",
+          "seal_id_read": "FWD-975256",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L2_BOX",
+          "seal_id_read": "BOX-975256",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L3_ITEM",
+          "seal_id_read": "TAG-975256",
+          "state": "INTACT"
+        }
+      ],
+      "images": [
+        {
+          "side": "TOP",
+          "path": "images/CP1_TOP.jpg",
+          "sha256": "45d7fb272f906061a64be58db42f9d5788a8d548055714ab5879987d6416278c",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "LABEL",
+          "path": "images/CP1_LABEL.jpg",
+          "sha256": "9434eaedcf784069d53773dc820daadee0e9e1be31de3c700a6efbb3afb25d5c",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "SEAL",
+          "path": "images/CP1_SEAL.jpg",
+          "sha256": "0680642270eee205674b3137d6a01860678be9e0981a0defd04505ca0a4866ea",
+          "w": 640,
+          "h": 480
+        }
+      ],
+      "operator_note": "",
+      "prev_record_hash": "c2e3c8da6f78eed42b0816ea3260f16ce77a08b31da52277066c9075bd21d20e",
+      "record_hash": "1632b66bb8a790a7ad8d15c775d67b3753b3e5678f804a231b444b63e3dfa3b5"
+    },
+    {
+      "journey_code": "DEMO-PHONE-0002",
+      "cp_index": 2,
+      "checkpoint_name": "CP2 Warehouse (carrier sorting hub)",
+      "ts_utc": "2026-11-11T11:00:00+00:00",
+      "device_id": "DEMO_PHONE_2",
+      "operator_id": "OP_DEMO_2",
+      "weights_g": [
+        295.57,
+        294.96,
+        294.97
+      ],
+      "scale_id": "SCALE_WH_02",
+      "scale_status": "OK",
+      "seal_qr": "BOX-975256",
+      "serial": "SN975256",
+      "imei": null,
+      "identifier_source": "scanned",
+      "glare_reported": false,
+      "permitted_packaging_change": false,
+      "tare_delta_g": 0.0,
+      "seals": [
+        {
+          "layer": "L1_FWD",
+          "seal_id_read": "FWD-975256",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L2_BOX",
+          "seal_id_read": "BOX-975256",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L3_ITEM",
+          "seal_id_read": "TAG-975256",
+          "state": "INTACT"
+        }
+      ],
+      "images": [
+        {
+          "side": "TOP",
+          "path": "images/CP2_TOP.jpg",
+          "sha256": "d3214665a81ab870a85c1e252766c339cdc39fb0920f3bf18590c6ec5a017356",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "LABEL",
+          "path": "images/CP2_LABEL.jpg",
+          "sha256": "1c305fc485cc9e96595f989f48f7d15de3178828424335f44441567a58c023b0",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "SEAL",
+          "path": "images/CP2_SEAL.jpg",
+          "sha256": "f377cadad6d1fae26adeb70748cf8d59d88c7cb1af245e810491d5c40b904529",
+          "w": 640,
+          "h": 480
+        }
+      ],
+      "operator_note": "",
+      "prev_record_hash": "1632b66bb8a790a7ad8d15c775d67b3753b3e5678f804a231b444b63e3dfa3b5",
+      "record_hash": "055af55c7a3aeddfc9dc5a39e9aa033bd2af0a94dd07b8e06f33ba2132dac891"
+    },
+    {
+      "journey_code": "DEMO-PHONE-0002",
+      "cp_index": 3,
+      "checkpoint_name": "CP3 Delivery to customer",
+      "ts_utc": "2026-11-12T12:00:00+00:00",
+      "device_id": "DEMO_PHONE_3",
+      "operator_id": "OP_DEMO_3",
+      "weights_g": [
+        294.98,
+        295.46,
+        296.27
+      ],
+      "scale_id": "SCALE_DOOR_03",
+      "scale_status": "OK",
+      "seal_qr": "BOX-975256",
+      "serial": "SN975256",
+      "imei": null,
+      "identifier_source": "scanned",
+      "glare_reported": false,
+      "permitted_packaging_change": false,
+      "tare_delta_g": 0.0,
+      "seals": [
+        {
+          "layer": "L1_FWD",
+          "seal_id_read": "FWD-975256",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L2_BOX",
+          "seal_id_read": "BOX-975256",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L3_ITEM",
+          "seal_id_read": "TAG-975256",
+          "state": "INTACT"
+        }
+      ],
+      "images": [
+        {
+          "side": "TOP",
+          "path": "images/CP3_TOP.jpg",
+          "sha256": "a58c5fa934295ca26e5dbffddb345ef55364b80c16eaeabd09e6679ed0398f0d",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "LABEL",
+          "path": "images/CP3_LABEL.jpg",
+          "sha256": "da849d240956268bf85ae26d8d7a8e5060a23ea4e25208ada977cc8fd10fc92d",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "SEAL",
+          "path": "images/CP3_SEAL.jpg",
+          "sha256": "a0bb3e591dba2093d25cc56d699f68a7be14030b18828e6befd9405389b0c6a6",
+          "w": 640,
+          "h": 480
+        }
+      ],
+      "operator_note": "",
+      "prev_record_hash": "055af55c7a3aeddfc9dc5a39e9aa033bd2af0a94dd07b8e06f33ba2132dac891",
+      "record_hash": "786627b25d26f86671899285258ea72fee7f9bbc8ef1f69a731e5e8e78c4b4db"
+    },
+    {
+      "journey_code": "DEMO-PHONE-0002",
+      "cp_index": 4,
+      "checkpoint_name": "CP4 Return pickup from customer",
+      "ts_utc": "2026-11-19T13:00:00+00:00",
+      "device_id": "DEMO_PHONE_4",
+      "operator_id": "OP_DEMO_4",
+      "weights_g": [
+        295.41,
+        294.27,
+        295.23
+      ],
+      "scale_id": "SCALE_DOOR_04",
+      "scale_status": "OK",
+      "seal_qr": "BOX-975256",
+      "serial": "SN975256",
+      "imei": null,
+      "identifier_source": "scanned",
+      "glare_reported": false,
+      "permitted_packaging_change": false,
+      "tare_delta_g": 0.0,
+      "seals": [
+        {
+          "layer": "L1_RET",
+          "seal_id_read": "RET-975256",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L2_BOX",
+          "seal_id_read": "BOX-975256",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L3_ITEM",
+          "seal_id_read": "TAG-975256",
+          "state": "INTACT"
+        }
+      ],
+      "images": [
+        {
+          "side": "TOP",
+          "path": "images/CP4_TOP.jpg",
+          "sha256": "917bf4bcf885f0d6992a4c619016e055f8d1075e3605acffb20f77d41143c6b0",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "LABEL",
+          "path": "images/CP4_LABEL.jpg",
+          "sha256": "ea23b768e6fbbd36efcac3d35151b7d00282fabcfb4f56623511d27210840958",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "SEAL",
+          "path": "images/CP4_SEAL.jpg",
+          "sha256": "c33819092e222d4bde448243c30c854dc00a548a79d893c81220ff62a407b42f",
+          "w": 640,
+          "h": 480
+        }
+      ],
+      "operator_note": "",
+      "prev_record_hash": "786627b25d26f86671899285258ea72fee7f9bbc8ef1f69a731e5e8e78c4b4db",
+      "record_hash": "1484e96b5a113118041d812955a333335ddc5736bea455bfe16ce42b035f0331"
+    },
+    {
+      "journey_code": "DEMO-PHONE-0002",
+      "cp_index": 5,
+      "checkpoint_name": "CP5 Return hub",
+      "ts_utc": "2026-11-21T14:00:00+00:00",
+      "device_id": "DEMO_PHONE_5",
+      "operator_id": "OP_DEMO_5",
+      "weights_g": [
+        209.94,
+        210.15,
+        210.0
+      ],
+      "scale_id": "SCALE_RET_05",
+      "scale_status": "OK",
+      "seal_qr": "BOX-975256",
+      "serial": "SNXX0000",
+      "imei": "350000000000000",
+      "identifier_source": "scanned",
+      "glare_reported": false,
+      "permitted_packaging_change": false,
+      "tare_delta_g": 0.0,
+      "seals": [
+        {
+          "layer": "L1_RET",
+          "seal_id_read": "RET-FAKE99",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L2_BOX",
+          "seal_id_read": "BOX-975256",
+          "state": "INTACT"
+        },
+        {
+          "layer": "L3_ITEM",
+          "seal_id_read": null,
+          "state": "MISSING"
+        }
+      ],
+      "images": [
+        {
+          "side": "TOP",
+          "path": "images/CP5_TOP.jpg",
+          "sha256": "510f213f9e129ae50a790d77239d50b9789a1b292ba00c74b0f00d65d36ff06f",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "LABEL",
+          "path": "images/CP5_LABEL.jpg",
+          "sha256": "7abe1c0a7a4e3c1f56fd2de51fe6cb82225ec658b21f30ea8b3f2265d62247e8",
+          "w": 640,
+          "h": 480
+        },
+        {
+          "side": "SEAL",
+          "path": "images/CP5_SEAL.jpg",
+          "sha256": "e4b9c24c15b4df07ab19e4d201c473f46aea85c8d8b332c9eaf5a239812594c5",
+          "w": 640,
+          "h": 480
+        }
+      ],
+      "operator_note": "Return flyer seal ID differs; item tag missing; box re-taped",
+      "prev_record_hash": "1484e96b5a113118041d812955a333335ddc5736bea455bfe16ce42b035f0331",
+      "record_hash": "d8829cf546fd288df3e5b9a3b0fd511f07e7379b09622dc01917762473d5d2f5"
+    }
+  ]
+}
