@@ -145,6 +145,7 @@
       <label for="device_token">Your login token (operator or device token)</label>
       <input type="password" id="device_token" value="" placeholder="Token issued for this device" autocomplete="current-password">
       <p class="who" id="who" role="status" aria-live="polite">Enter your login token to see which checkpoints you can record.</p>
+      <button class="btn btn-secondary" id="signout-btn" type="button" style="margin:-4px 0 12px">Sign out / switch login</button>
       <p class="guide-line" id="plan-line" role="status" aria-live="polite" style="margin:0"></p>
     </div>
 
@@ -353,6 +354,7 @@
         const allowed = me.checkpoints.filter(c => c.allowed).map(c => String(c.k));
         [...cpSelect.options].forEach(o => { const ok = allowed.includes(o.value); o.hidden = !ok; o.disabled = !ok; });
         if (!allowed.includes(cpSelect.value) && allowed.length) cpSelect.value = allowed[0];
+        applyPlan();
         whoLine.className = 'who on';
         whoLine.textContent = me.mode === 'operator'
           ? 'Signed in as ' + me.operator_id + ' (' + me.roles.map(r => r.replace(/_/g, ' ')).join(', ') + '). You can record: '
@@ -362,6 +364,11 @@
       } catch (e) { whoLine.className = 'who off'; whoLine.textContent = 'Could not check the login (' + e.message + ').'; }
     }
     document.getElementById('device_token').addEventListener('change', refreshIdentity);
+    // Sign out: forget the login (and the journey code) on this phone and start the page fresh.
+    document.getElementById('signout-btn').addEventListener('click', () => {
+      try { localStorage.removeItem('trinetra.token'); localStorage.removeItem('trinetra.journey'); } catch (e) {}
+      location.reload();
+    });
     document.getElementById('journey_code').addEventListener('change', (e) => store.set('journey', e.target.value.trim()));
     if (store.get('token')) document.getElementById('device_token').value = store.get('token');
     if (store.get('journey')) document.getElementById('journey_code').value = store.get('journey');
@@ -699,6 +706,23 @@
       checkReadings();
     });
 
+    // After a checkpoint is accepted: clear photos, weights, IDs and notes so the next checkpoint starts clean.
+    function resetCapture() {
+      capturedPhotos.splice(0).forEach(p => p.row.remove());
+      ['w1', 'w2', 'w3', 'scale_id', 'customer_code', 'carrier_log', 'serial', 'imei',
+       'seal_L1_FWD', 'seal_L1_RET', 'seal_L2_BOX', 'seal_L3_ITEM'].forEach(id => { document.getElementById(id).value = ''; });
+      ['seal_L1_FWD_state', 'seal_L1_RET_state', 'seal_L2_BOX_state', 'seal_L3_ITEM_state'].forEach(id => { document.getElementById(id).value = 'INTACT'; });
+      document.getElementById('tare_delta').value = '0';
+      document.getElementById('open_box').checked = false;
+      document.getElementById('seal_replaced').checked = false;
+      document.getElementById('glare_reported').value = 'false';
+      document.getElementById('identifier_source').value = 'scanned';
+      document.getElementById('photo_side').selectedIndex = 0;
+      document.getElementById('readings-check').className = 'check-line';
+      readingsCheck = null;
+      applyPlan(); refreshGhost();
+    }
+
     // Submit Observation
     document.getElementById('submit-btn').addEventListener('click', async () => {
       const code = document.getElementById('journey_code').value.trim();
@@ -789,7 +813,7 @@
         const data = await resp.json();
 
         if (resp.ok) {
-          document.getElementById('customer_code').value = '';
+          resetCapture();
           const q = data.quality_report;
           resBox.className = q.passed ? 'qr-pass' : 'qr-fail';
           resBox.innerHTML = `

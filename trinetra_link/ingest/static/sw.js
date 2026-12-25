@@ -2,7 +2,7 @@
 // Keeps the app shell (page, manifest, icons) so the app opens instantly and still opens without a
 // connection. Every API call (uploads, checks, login) always goes to the network: evidence is never
 // served from a cache.
-const SHELL = "trinetra-shell-v4";
+const SHELL = "trinetra-shell-v5";
 const SHELL_FILES = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
