@@ -93,3 +93,19 @@ def test_role_and_location_are_sealed(client, tmp_path):
     assert verify_chain(cps)["status"] == "intact"
     forged = [c.model_copy(update={"operator_id": "HUB-01"}) if c.cp_index == 3 else c for c in cps]
     assert verify_chain(forged)["status"] == "broken"
+
+
+def test_me_lists_the_checkpoints_a_login_may_record(client):
+    me = client.get("/me", headers={"X-Device-Token": TOKENS["agent"]}).json()
+    assert me["mode"] == "operator" and me["operator_id"] == "DA-03"
+    assert [c["k"] for c in me["checkpoints"] if c["allowed"]] == [3, 4]
+    assert client.get("/me", headers={"X-Device-Token": "nope"}).status_code == 401
+
+
+def test_installable_app_files_are_served(client):
+    m = client.get("/manifest.webmanifest")
+    assert m.status_code == 200 and m.json()["display"] == "standalone"
+    sw = client.get("/sw.js")
+    assert sw.status_code == 200 and "trinetra-shell" in sw.text
+    assert client.get("/icons/icon-192.png").headers["content-type"] == "image/png"
+    assert client.get("/icons/../api.py").status_code == 404

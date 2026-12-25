@@ -7,6 +7,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <title>TriNetra-Link Capture</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#172033">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TriNetra">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="icon" href="/icons/icon-192.png">
   <style>
     :root {
       --paper: #E8EDF2; --label: #FFFFFF; --ink: #172033; --ink-soft: #4A5568; --rule: #C5CED8;
@@ -84,6 +91,12 @@
     .qr-fail { background: color-mix(in srgb, var(--fault) 10%, var(--label)); border: 1px solid var(--fault); color: var(--ink); }
     .qr-fail strong { color: var(--fault); }
     code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+    .who { font-size: 14.5px; margin: -4px 0 12px; padding: 9px 12px; border-radius: 6px; background: var(--paper); color: var(--ink-soft); line-height: 1.45; }
+    .who.on { background: color-mix(in srgb, var(--clear) 12%, var(--label)); color: var(--clear); }
+    .who.off { background: color-mix(in srgb, var(--fault) 10%, var(--label)); color: var(--fault); }
+    .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .install { display: none; font: 700 13px/1 var(--body); padding: 7px 12px; border-radius: 999px; border: 2px solid var(--tape); background: var(--tape); color: #172033; cursor: pointer; }
+    .install.on { display: inline-block; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
@@ -91,7 +104,10 @@
   <div class="container">
     <header>
       <div class="logo">TriNetra-Link<small>Checkpoint capture</small></div>
-      <div class="badge" id="api-status" role="status">Connecting…</div>
+      <div class="header-right">
+        <div class="badge" id="api-status" role="status">Connecting…</div>
+        <button type="button" class="install" id="install-btn">Install app</button>
+      </div>
     </header>
 
     <!-- Step 1: Session Details -->
@@ -114,7 +130,8 @@
         </div>
       </div>
       <label for="device_token">Your login token (operator or device token)</label>
-      <input type="password" id="device_token" value="" placeholder="Token issued for this device">
+      <input type="password" id="device_token" value="" placeholder="Token issued for this device" autocomplete="current-password">
+      <p class="who" id="who" role="status" aria-live="polite">Enter your login token to see which checkpoints you can record.</p>
     </div>
 
     <!-- Step 2: Camera & Photos -->
@@ -266,6 +283,55 @@
     const video = document.getElementById('camera-stream');
     const canvas = document.getElementById('hidden-canvas');
     const statusBadge = document.getElementById('api-status');
+
+    // ---- App shell: install prompt, service worker, remembered login ----------------------------------
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    let installEvent = null;
+    const installBtn = document.getElementById('install-btn');
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; installBtn.classList.add('on'); });
+    installBtn.addEventListener('click', async () => {
+      if (!installEvent) return;
+      installEvent.prompt();
+      await installEvent.userChoice.catch(() => null);
+      installEvent = null; installBtn.classList.remove('on');
+    });
+    window.addEventListener('appinstalled', () => installBtn.classList.remove('on'));
+
+    const store = {
+      get(k) { try { return localStorage.getItem('trinetra.' + k) || ''; } catch (e) { return ''; } },
+      set(k, v) { try { localStorage.setItem('trinetra.' + k, v); } catch (e) {} },
+    };
+
+    // Login: ask the server who this token is and lock the checkpoint list to the operator's role.
+    const whoLine = document.getElementById('who');
+    const cpSelect = document.getElementById('cp_index');
+    async function refreshIdentity() {
+      const tok = document.getElementById('device_token').value.trim();
+      [...cpSelect.options].forEach(o => { o.hidden = false; o.disabled = false; });
+      if (!tok) { whoLine.className = 'who'; whoLine.textContent = 'Enter your login token to see which checkpoints you can record.'; return; }
+      try {
+        const r = await fetch('/me', { headers: { 'X-Device-Token': tok } });
+        if (!r.ok) { whoLine.className = 'who off'; whoLine.textContent = 'This login token is not recognised. Check it with your supervisor.'; return; }
+        const me = await r.json();
+        store.set('token', tok);
+        const allowed = me.checkpoints.filter(c => c.allowed).map(c => String(c.k));
+        [...cpSelect.options].forEach(o => { const ok = allowed.includes(o.value); o.hidden = !ok; o.disabled = !ok; });
+        if (!allowed.includes(cpSelect.value) && allowed.length) cpSelect.value = allowed[0];
+        whoLine.className = 'who on';
+        whoLine.textContent = me.mode === 'operator'
+          ? 'Signed in as ' + me.operator_id + ' (' + me.roles.map(r => r.replace(/_/g, ' ')).join(', ') + '). You can record: '
+            + me.checkpoints.filter(c => c.allowed).map(c => 'CP' + c.k + ' ' + c.name).join(', ') + '.'
+          : 'Shared device token: every checkpoint is available. Ask for a personal login so records carry your name.';
+        refreshGhost();
+      } catch (e) { whoLine.className = 'who off'; whoLine.textContent = 'Could not check the login (' + e.message + ').'; }
+    }
+    document.getElementById('device_token').addEventListener('change', refreshIdentity);
+    document.getElementById('journey_code').addEventListener('change', (e) => store.set('journey', e.target.value.trim()));
+    if (store.get('token')) document.getElementById('device_token').value = store.get('token');
+    if (store.get('journey')) document.getElementById('journey_code').value = store.get('journey');
+    if (store.get('token')) refreshIdentity();
 
     // Check health
     fetch('/health')
@@ -584,7 +650,9 @@
             Scale Score: ${q.feature_scores.q_scale ?? '1.0'}, Temporal Score: ${q.feature_scores.q_temporal ?? '1.0'}<br>
             ${q.reasons.length ? 'Notes: ' + q.reasons.join(', ') : 'All physical metadata gates passed.'}<br>
             Saved to: <code>${data.saved_folder || ''}</code><br>
-            Evidence sealed: fingerprint <code>${(data.record_hash || '').slice(0, 16)}…</code> (linked to the previous checkpoint)
+            Evidence sealed: fingerprint <code>${(data.record_hash || '').slice(0, 16)}…</code> (linked to the previous checkpoint)<br>
+            Recorded by <code>${data.checkpoint.operator_id}</code>${data.checkpoint.location_check ? ', location check: ' + data.checkpoint.location_check : ''}.
+            ${parseInt(cp) < 5 ? 'Next in this journey: CP' + (parseInt(cp) + 1) + '. Take new photos there; photos from this checkpoint are not reused.' : 'Journey complete: all five checkpoints are recorded. Open it in the TriNetra-Link Console to analyse it.'}
             ${(data.warnings || []).length ? '<br><strong>Warning:</strong> ' + data.warnings.join(' ') : ''}
           `;
         } else {

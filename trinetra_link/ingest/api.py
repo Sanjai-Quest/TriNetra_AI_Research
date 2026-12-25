@@ -113,6 +113,40 @@ def serve_capture_ui() -> FileResponse:
     return FileResponse(str(capture_html))
 
 
+# ---- installable app (PWA): manifest, service worker, icons -------------------------------------------
+@app.get("/manifest.webmanifest", tags=["UI"], include_in_schema=False)
+def serve_manifest() -> FileResponse:
+    return FileResponse(str(STATIC_DIR / "manifest.webmanifest"), media_type="application/manifest+json")
+
+
+@app.get("/sw.js", tags=["UI"], include_in_schema=False)
+def serve_service_worker() -> FileResponse:
+    # Served from the root so the worker controls the whole app; never cached by the browser itself.
+    return FileResponse(str(STATIC_DIR / "sw.js"), media_type="text/javascript",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+
+@app.get("/icons/{name}", tags=["UI"], include_in_schema=False)
+def serve_icon(name: str) -> FileResponse:
+    if name not in ("icon-192.png", "icon-512.png", "icon-maskable-512.png"):
+        raise HTTPException(status_code=404, detail="no such icon")
+    return FileResponse(str(STATIC_DIR / "icons" / name), media_type="image/png")
+
+
+@app.get("/me", tags=["Capture"])
+def who_am_i(identity: Any = Depends(verify_device_token)) -> Dict[str, Any]:
+    """Who the token belongs to and which checkpoints it may record (drives the app's checkpoint list)."""
+    from trinetra_link.topology import CHECKPOINTS
+
+    if isinstance(identity, Operator):
+        allowed = [k for k in CHECKPOINTS if identity.may_record(k)]
+        return {"mode": "operator", "operator_id": identity.operator_id, "roles": identity.roles,
+                "checkpoints": [{"k": k, "name": CHECKPOINTS[k], "role": ROLES[k], "allowed": k in allowed}
+                                for k in CHECKPOINTS]}
+    return {"mode": "shared", "operator_id": None, "roles": [],
+            "checkpoints": [{"k": k, "name": CHECKPOINTS[k], "role": ROLES[k], "allowed": True} for k in CHECKPOINTS]}
+
+
 class ReadingsCheckRequest(BaseModel):
     weights_g: List[float] = []
     scale_status: str = "OK"
