@@ -6,6 +6,7 @@ optional expected_output.json) and runs the pipeline with the parameters fitted 
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -50,6 +51,9 @@ STAGES = {1: "Line-haul carrier", 2: "Delivery agent", 3: "Customer", 4: "Return
 
 
 def _sources() -> Dict[str, Path]:
+    """Journey folders the console lists. TRINETRA_CONSOLE_CAPTURES_ONLY=1 (cli: app --captures-only) hides the demos."""
+    if os.getenv("TRINETRA_CONSOLE_CAPTURES_ONLY", "").strip() in ("1", "true", "yes"):
+        return {"real": real_inputs_dir()}
     return {"demo": REPO_ROOT / "TriNetra_Demo_Inputs", "real": real_inputs_dir()}
 
 

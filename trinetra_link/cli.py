@@ -158,12 +158,17 @@ def viewer_cmd(
 def console_cmd(
     host: str = typer.Option("127.0.0.1", "--host", "-h", help="Bind host address (0.0.0.0 to open it from a phone)"),
     port: int = typer.Option(8600, "--port", "-p", help="Port number"),
+    captures_only: bool = typer.Option(False, "--captures-only", help="List only your captures (Real_Inputs), not the demo journeys"),
 ) -> None:
     """Launch the TriNetra-Link Console: open a journey folder and see where the parcel changed."""
+    import os
+
     import uvicorn
     from trinetra_link.console.app import create_console_app
 
-    typer.echo(f"TriNetra-Link Console on http://{host}:{port}  (Ctrl+C to stop)")
+    if captures_only:
+        os.environ["TRINETRA_CONSOLE_CAPTURES_ONLY"] = "1"
+    typer.echo(f"TriNetra-Link Console on http://{host}:{port}{' (your captures only)' if captures_only else ''}  (Ctrl+C to stop)")
     uvicorn.run(create_console_app(), host=host, port=port)
 
 

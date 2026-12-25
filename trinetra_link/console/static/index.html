@@ -340,19 +340,36 @@ async function loadList() {
   try {
     journeys = await (await fetch("/api/journeys")).json();
   } catch (e) { journeys = []; }
+  const hasDemo = journeys.some((j) => j.group === "demo");
+  $("#g-demo").hidden = !hasDemo; $("#list-demo").hidden = !hasDemo;
   for (const group of ["demo", "real"]) {
     const ul = $("#list-" + group);
     const items = journeys.filter((j) => j.group === group);
     ul.innerHTML = items.length ? items.map((j) => `
       <li><button class="jbtn" type="button" data-id="${esc(j.id)}">
-        <b>${esc(j.product || j.code)}</b><span>${esc(j.code)}${j.checkpoints < 4 ? ` (${j.checkpoints} of 4 checkpoints)` : ""}</span>
+        <b>${esc(j.product || j.code)}</b><span>${esc(j.code)}${j.checkpoints < 5 ? ` (${j.checkpoints} of 5 checkpoints)` : ""}</span>
       </button></li>`).join("")
       : `<li class="empty">${group === "real" ? "No captures yet. Submit a checkpoint on the capture page and it appears here." : "No demo journeys found."}</li>`;
   }
-  document.querySelectorAll(".jbtn").forEach((b) => b.addEventListener("click", () => open(b.dataset.id)));
-  const first = new URLSearchParams(location.search).get("j") || (journeys[0] && journeys[0].id);
-  if (first) open(first);
+  document.querySelectorAll(".jbtn").forEach((b) => {
+    b.addEventListener("click", () => open(b.dataset.id));
+    b.setAttribute("aria-current", b.dataset.id === current ? "true" : "false");
+  });
+  return journeys;
 }
+let listKey = "";
+async function refreshList(first) {
+  const prev = listKey;
+  const js = await loadList();
+  listKey = js.map((j) => j.id + ":" + j.checkpoints).join("|");
+  if (first) {
+    const pick = new URLSearchParams(location.search).get("j") || (js[0] && js[0].id);
+    if (pick) open(pick);
+  }
+  return prev !== listKey;
+}
+// New checkpoints from the phone show up on their own: re-read the list every 5 s.
+setInterval(() => { if (!document.hidden) refreshList(false); }, 5000);
 
 async function open(id) {
   current = id; revealed = false; selected = 1;
@@ -547,7 +564,7 @@ $("#go").addEventListener("click", analyze);
 $("#zoomclose").addEventListener("click", () => $("#zoom").close());
 $("#zoom").addEventListener("click", (e) => { if (e.target.id === "zoom") $("#zoom").close(); });
 addEventListener("resize", () => { $("#parcel").style.opacity = "0"; });
-loadList();
+refreshList(true);
 </script>
 </body>
 </html>
