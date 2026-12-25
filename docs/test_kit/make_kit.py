@@ -14,6 +14,13 @@ sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 from plan import APP_SEQUENCE, NAMES, PARCELS, WEIGHED, entries  # noqa: E402
 
 INK = colors.HexColor("#172033")
+# Field names exactly as the capture app labels them
+FIELD = {
+    "L1_FWD": lambda k: "Courier seal you put across the lid" if k == 1 else "Courier seal on the box",
+    "L1_RET": lambda k: "Return seal you put across the lid" if k == 4 else "Return seal on the box",
+    "L2_BOX": lambda k: "Box sticker (on the side of the box)",
+    "L3_ITEM": lambda k: "Item tag (on the item inside)",
+}
 TAPE = colors.HexColor("#F2B705")
 SOFT = colors.HexColor("#4A5568")
 RULE = colors.HexColor("#C5CED8")
@@ -123,22 +130,46 @@ for p in PARCELS:
         labels.append(label(i["box_new"], "<b>tamper</b>: new box sticker, stick before CP4"))
         labels.append(label(i["serial_new"], "<b>tamper</b>: serial of the swapped item"))
     story.append(grid(labels))
-    story.append(Paragraph("What to enter at each checkpoint", H2))
-    rows = [[Paragraph(h, CELLB) for h in ("Step: pick in Sequence", "Scan / enter", "Weights (g)", "Seal states", "Do this first")]]
-    NICE = {"L1_FWD": "Courier seal", "L1_RET": "Return seal", "L2_BOX": "Box sticker", "L3_ITEM": "Item tag"}
+    story.append(Paragraph("Checkpoint by checkpoint", H2))
+    story.append(Paragraph("Each box is one submission in the app. Do the boxes in order, top to bottom.", P))
     for k in range(1, 6):
         e = entries(p, k)
-        seals = "<br/>".join(f"{NICE[l]}: {sid or '(empty)'}" for l, sid, _ in e["seals"])
-        states = "<br/>".join(f"{NICE[l]}: {st}" for l, _, st in e["seals"])
-        ser = f"<br/>Serial: {e['serial'] or '(empty)'}" if k in (1, 4, 5) else ""
-        wtxt = ", ".join(f"{w:.1f}" for w in e["weights"]) if e["weights"] else "not weighed (door)"
-        rows.append([Paragraph(f"<b>Step {k} of 5</b><br/>{APP_SEQUENCE[k]}", CELL),
-                     Paragraph(f"{seals}{ser}", CELL), Paragraph(wtxt, CELL),
-                     Paragraph(states, CELL), Paragraph(p["cps"][k]["do"] or "Nothing changes.", CELL)])
-    t = Table(rows, colWidths=[24 * mm, 50 * mm, 26 * mm, 34 * mm, 46 * mm], repeatRows=1)
-    t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, RULE), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EDF2")),
-                           ("VALIGN", (0, 0), (-1, -1), "TOP")]))
-    story.append(KeepTogether([t]))
+        rows = [[Paragraph("<b>Field in the app</b>", CELL), Paragraph("<b>Scan this label</b>", CELL),
+                 Paragraph("<b>State</b>", CELL)]]
+        rows.append([Paragraph("Journey Code", CELL), Paragraph(f"<b>{p['code']}</b>", CELL), Paragraph("", CELL)])
+        for layer, sid, st in e["seals"]:
+            name = FIELD[layer](k)
+            rows.append([Paragraph(name, CELL), Paragraph(f"<b>{sid}</b>" if sid else "leave empty", CELL),
+                         Paragraph(st if st == "INTACT" else f"<b>{st}</b>", CELL)])
+        if k in (1, 4, 5):
+            rows.append([Paragraph("Item serial number", CELL),
+                         Paragraph(f"<b>{e['serial']}</b>" if e["serial"] else "leave empty", CELL), Paragraph("", CELL)])
+        ids = Table(rows, colWidths=[62 * mm, 50 * mm, 26 * mm])
+        ids.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.4, RULE),
+                                 ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EDF2")),
+                                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
+        w = e["weights"]
+        weight = (f"How was it weighed? <b>Typed from a scale display (three readings)</b>. Scale ID <b>KITCHEN-1</b>. "
+                  f"Readings: <b>{w[0]:.1f}</b>, <b>{w[1]:.1f}</b>, <b>{w[2]:.1f}</b>") if w else \
+                 "No weight here. The app shows \"Not weighed\"; skip it."
+        before = p["cps"][k]["do"] or "Nothing to do to the box."
+        body = [
+            Paragraph(f"<b>Step {k} of 5.</b>  In <b>Sequence</b> pick: <b>{APP_SEQUENCE[k]}</b>",
+                      ParagraphStyle("st", parent=P, fontSize=10.5, leading=14, spaceAfter=3)),
+            Paragraph(f"<b>Before you start:</b> {before}", P),
+            Paragraph("<b>Photos:</b> Top (courier seal across the lid), then Front (box sticker), then Seal close-up.", P),
+            Paragraph(f"<b>Weight:</b> {weight}", P),
+            Paragraph("<b>Seals and IDs:</b> press Scan next to each field and scan the label:", P),
+            ids, Spacer(1, 3),
+            Paragraph("<b>Then:</b> press <b>Submit Checkpoint Observation</b> and wait for the green box.", P),
+        ]
+        card = Table([[body]], colWidths=[180 * mm])
+        card.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.9, INK), ("LINEBEFORE", (0, 0), (0, -1), 5, TAPE),
+                                  ("LEFTPADDING", (0, 0), (-1, -1), 9), ("TOPPADDING", (0, 0), (-1, -1), 6),
+                                  ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+        story += [KeepTogether([card]), Spacer(1, 6)]
+    story.append(Paragraph(f"After step 5: open the console, click <b>{p['code']}</b> under Your captures and press "
+                           f"<b>Analyze journey</b>. Expected: <b>{p['verdict']}</b>.", P))
 
 doc = SimpleDocTemplate(str(__import__("pathlib").Path(__file__).resolve().parent / "TriNetra_Test_Kit.pdf"), pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm,
                         topMargin=14 * mm, bottomMargin=16 * mm, title="TriNetra-Link capture test kit")
