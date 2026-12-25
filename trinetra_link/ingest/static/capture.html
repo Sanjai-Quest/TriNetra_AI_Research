@@ -146,6 +146,7 @@
       <input type="password" id="device_token" value="" placeholder="Token issued for this device" autocomplete="current-password">
       <p class="who" id="who" role="status" aria-live="polite">Enter your login token to see which checkpoints you can record.</p>
       <button class="btn btn-secondary" id="signout-btn" type="button" style="margin:-4px 0 12px">Sign out / switch login</button>
+      <button class="btn" id="scan-all-btn" type="button" style="margin:0 0 12px">Scan all labels (fills the journey code and every ID)</button>
       <p class="guide-line" id="plan-line" role="status" aria-live="polite" style="margin:0"></p>
     </div>
 
@@ -423,16 +424,46 @@
       if (scanStream && scanOwnStream) scanStream.getTracks().forEach(t => t.stop());
       scanStream = null; scanVideo.srcObject = null; scanOverlay.classList.remove('on');
     }
-    async function startScan(fieldId) {
-      if (!('BarcodeDetector' in window)) {
-        alert('This browser cannot scan codes. Use Chrome on Android, or type the ID from the label.');
-        return;
+    // Label formats route a scanned code to its field: one sweep of the camera fills every ID the checkpoint
+    // records. Codes for fields this checkpoint does not record are ignored.
+    const ROUTES = [[/^JRN-/i, 'journey_code', null], [/^FWD-/i, 'seal_L1_FWD', 'L1_FWD'], [/^RET-/i, 'seal_L1_RET', 'L1_RET'],
+      [/^BOX-/i, 'seal_L2_BOX', 'L2_BOX'], [/^TAG-/i, 'seal_L3_ITEM', 'L3_ITEM'], [/^SN-/i, 'serial', 'serial']];
+    const idSource = {};  // field id -> 'scanned' | 'photo' | 'typed'
+    function routeCode(value, source, onlyEmpty) {
+      for (const [re, id, field] of ROUTES) {
+        if (!re.test(value)) continue;
+        if (field && !recordsHere().includes(field)) return null;
+        const el = document.getElementById(id);
+        if (onlyEmpty && el.value.trim()) return null;
+        if (el.value.trim() === value) return null;
+        el.value = value;
+        if (id !== 'journey_code') idSource[id] = source;
+        el.dispatchEvent(new Event('change'));
+        return SCAN_FIELDS[id] + ' ' + value;
       }
-      const wanted = ['qr_code', 'code_128', 'code_39', 'ean_13', 'data_matrix'];
-      const formats = (await BarcodeDetector.getSupportedFormats()).filter(f => wanted.includes(f));
-      const detector = new BarcodeDetector({ formats: formats.length ? formats : ['qr_code'] });
-      document.getElementById('scan-title').innerHTML = '<b>Scan the ' + SCAN_FIELDS[fieldId] + '</b>';
-      document.getElementById('scan-hint').textContent = 'Hold the QR code or barcode inside the frame.';
+      return null;
+    }
+    let detectorPromise = null;
+    function getDetector() {
+      if (!('BarcodeDetector' in window)) return null;
+      if (!detectorPromise) detectorPromise = BarcodeDetector.getSupportedFormats().then(fs => {
+        const wanted = ['qr_code', 'code_128', 'code_39', 'ean_13', 'data_matrix'];
+        const f = fs.filter(x => wanted.includes(x));
+        return new BarcodeDetector({ formats: f.length ? f : ['qr_code'] });
+      });
+      return detectorPromise;
+    }
+    async function startScan(fieldId) {
+      const dp = getDetector();
+      if (!dp) { alert('This browser cannot scan codes. Use Chrome on Android, or type the ID from the label.'); return; }
+      const detector = await dp;
+      const multi = fieldId === '*';
+      const filled = [];
+      document.getElementById('scan-title').innerHTML = multi ? '<b>Scan all labels</b>' : '<b>Scan the ' + SCAN_FIELDS[fieldId] + '</b>';
+      document.getElementById('scan-hint').textContent = multi
+        ? 'Move slowly over the box: front (journey code, box sticker), lid (seal)' + (recordsHere().includes('serial') ? ', then the item (tag, serial).' : '.')
+        : 'Hold the QR code or barcode inside the frame.';
+      document.getElementById('scan-cancel').textContent = multi ? 'Done' : 'Cancel';
       try {
         if (currentStream && currentStream.active) { scanStream = currentStream; scanOwnStream = false; }
         else { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); scanOwnStream = true; }
@@ -444,16 +475,36 @@
         try {
           const codes = await detector.detect(scanVideo);
           if (!codes.length) return;
+          if (multi) {
+            let added = false;
+            codes.forEach(c => { const r = routeCode(c.rawValue.trim(), 'scanned', false); if (r) { filled.push(r); added = true; } });
+            if (added) {
+              if (navigator.vibrate) navigator.vibrate(60);
+              document.getElementById('scan-hint').textContent = 'Got: ' + filled.join(', ') + '. Keep going, or press Done.';
+            }
+            return;
+          }
           const value = codes[0].rawValue.trim();
           const input = document.getElementById(fieldId);
           input.value = value;
+          if (fieldId !== 'journey_code') idSource[fieldId] = 'scanned';
           input.dispatchEvent(new Event('change'));
-          if (fieldId !== 'journey_code') document.getElementById('identifier_source').value = 'scanned';
           if (navigator.vibrate) navigator.vibrate(80);
           stopScan();
         } catch (e) { /* keep trying until the code is readable */ }
       }, 200);
     }
+    // IDs visible in a photo just taken fill any empty field (marked as read off the photo)
+    async function idsFromPhoto(source) {
+      const dp = getDetector(); if (!dp) return [];
+      try {
+        const codes = await (await dp).detect(source);
+        return codes.map(c => routeCode(c.rawValue.trim(), 'photo', true)).filter(Boolean);
+      } catch (e) { return []; }
+    }
+    ['seal_L1_FWD', 'seal_L1_RET', 'seal_L2_BOX', 'seal_L3_ITEM', 'serial', 'imei'].forEach(id =>
+      document.getElementById(id).addEventListener('input', () => { idSource[id] = 'typed'; }));
+    document.getElementById('scan-all-btn').addEventListener('click', () => startScan('*'));
     document.getElementById('scan-cancel').addEventListener('click', stopScan);
     Object.keys(SCAN_FIELDS).forEach(id => {
       const input = document.getElementById(id);
@@ -661,6 +712,7 @@
         row.appendChild(metaLine);
         capturedPhotos.push(entry);
         checkPhoto(entry);
+        idsFromPhoto(canvas).then(got => { if (got.length) metaLine.textContent += '  |  filled from photo: ' + got.join(', '); });
 
         // Move the side selector on to the next side that has no photo yet
         const sel = document.getElementById('photo_side');
@@ -706,6 +758,8 @@
       checkReadings();
     });
 
+    let sourceTouched = false;
+    document.getElementById('identifier_source').addEventListener('change', () => { sourceTouched = true; });
     // After a checkpoint is accepted: clear photos, weights, IDs and notes so the next checkpoint starts clean.
     function resetCapture() {
       capturedPhotos.splice(0).forEach(p => p.row.remove());
@@ -717,6 +771,10 @@
       document.getElementById('seal_replaced').checked = false;
       document.getElementById('glare_reported').value = 'false';
       document.getElementById('identifier_source').value = 'scanned';
+      sourceTouched = false;
+      Object.keys(idSource).forEach(k => delete idSource[k]);
+      // the next box is identified by scanning it, so a code from the last box cannot be reused by mistake
+      document.getElementById('journey_code').value = ''; store.set('journey', '');
       document.getElementById('photo_side').selectedIndex = 0;
       document.getElementById('readings-check').className = 'check-line';
       readingsCheck = null;
@@ -776,7 +834,11 @@
         imei: shown('serial') ? (document.getElementById('imei').value.trim() || null) : null,
         carrier_log: notes || null,
         customer_code: shown('customer') ? (document.getElementById('customer_code').value.trim() || null) : null,
-        identifier_source: document.getElementById('identifier_source').value,
+        identifier_source: (() => {
+          const used = Object.entries(idSource).filter(([id]) => document.getElementById(id).value.trim()).map(([, v]) => v);
+          if (sourceTouched || !used.length) return document.getElementById('identifier_source').value;
+          return used.includes('photo') ? 'photo' : used.includes('typed') ? 'typed' : 'scanned';
+        })(),
         glare_reported: document.getElementById('glare_reported').value === 'true',
         seals: ['L1_FWD', 'L1_RET', 'L2_BOX', 'L3_ITEM']
           .filter(layer => shown(layer))
@@ -825,7 +887,7 @@
             Recorded by <code>${data.checkpoint.operator_id}</code>${data.checkpoint.location_check ? ', location check: ' + data.checkpoint.location_check : ''}.<br>
             ${data.checkpoint.photo_id_check ? 'IDs read from the photos: ' + data.checkpoint.photo_id_check + '<br>' : ''}
             ${data.checkpoint.customer_check ? 'Customer co-signature: ' + data.checkpoint.customer_check + '<br>' : ''}
-            ${parseInt(cp) < 5 ? 'Next in this journey: CP' + (parseInt(cp) + 1) + '. Take new photos there; photos from this checkpoint are not reused.' : 'Journey complete: all five checkpoints are recorded. Open it in the TriNetra-Link Console to analyse it.'}
+            ${parseInt(cp) < 5 ? 'Next: the next box at this checkpoint (press Scan all labels), or this box at CP' + (parseInt(cp) + 1) + '.' : 'Journey complete: all five checkpoints are recorded. Open it in the TriNetra-Link Console to analyse it.'}
             ${(data.warnings || []).length ? '<br><strong>Warning:</strong> ' + data.warnings.join(' ') : ''}
           `;
         } else {

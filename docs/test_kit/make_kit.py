@@ -75,33 +75,43 @@ story.append(Paragraph(
     "the journey code and the box sticker on the FRONT of the box, the item tag on whatever is inside, and the courier "
     "seal across the lid so that opening the box breaks it. Keep the return seal and the labels marked <b>tamper</b> "
     "aside until the step that uses them.", P))
-story.append(Paragraph("Before you start", H2))
+story.append(Paragraph("Set up once (15 minutes)", H2))
 story.append(Paragraph(
-    "1. The capture server and the console are running on the laptop, and the phone reaches the app at "
-    "<b>http://localhost:8000</b> (after <b>adb reverse tcp:8000 tcp:8000</b>). Token: <b>test123</b>.<br/>"
-    "2. Weights only at the hubs (CP1, CP2, CP5): weigh the box on a kitchen scale three times, or type the three "
-    "weights in the tables. Pick <b>Typed from a scale display</b>, scale ID <b>KITCHEN-1</b>. CP3 and CP4 are at the "
-    "customer's door, so the app does not ask for a weight there.<br/>"
-    "3. Photos: at every checkpoint take TOP (the lid with the seal), FRONT (the box sticker) and SEAL (close-up of "
-    "the seal) from the same spot. From CP2 on, line the box up with the faint photo the app shows.<br/>"
-    "4. The app shows only what the checkpoint can see. CP2 and CP3 see the outside of the closed box: courier seal "
-    "and box sticker. The item tag and serial are entered at CP1, CP4 and CP5, where the box is open.<br/>"
-    "5. After CP5, refresh the console at <b>http://127.0.0.1:8600</b>, find the journey under \"Your captures\" "
-    "and press <b>Analyze</b>.", P))
-story.append(Paragraph("In the app, at every checkpoint", H2))
+    "<b>1. Three boxes and three items.</b> Any small cardboard boxes; any small items (a pen, a charger, a soap). For "
+    "parcel C also keep a second, lighter item for the swap.<br/>"
+    "<b>2. Labels.</b> Print the parcel pages and cut out the labels. On each box: journey code and box sticker on the "
+    "FRONT, the item tag and serial label on the item (tape or tie), the courier seal goes across the lid when the box "
+    "is packed at CP1. Keep the return seals and the labels marked <b>tamper</b> aside.<br/>"
+    "<b>3. Photo spot.</b> One table, steady light (daylight or a white lamp, no flash). Mark where the box stands with "
+    "tape on the table and photograph from the same place every time (a phone stand helps). The system compares photos "
+    "between checkpoints, so a moved box or a different angle can look like tampering.<br/>"
+    "<b>4. Scale.</b> Use a real kitchen scale and type what it shows: the weights in the cards are only examples, "
+    "your boxes will weigh differently. If you have no scale, type the card values and say so when you report the test.<br/>"
+    "<b>5. Laptop.</b> Capture server running with token <b>test123</b>, console running (<b>--captures-only</b>), "
+    "phone connected (<b>adb reverse tcp:8000 tcp:8000</b>), app open, token <b>test123</b>.", P))
+story.append(Paragraph("Fastest order: one checkpoint at a time, all three boxes", H2))
 story.append(Paragraph(
-    "Do the parcels one at a time, in this order: A, B, C. For each parcel go through the five checkpoints in order "
-    "(step 1 to step 5); the app refuses a checkpoint whose previous one is missing.<br/>"
-    "<b>1.</b> Journey Code: scan the journey code label (the same code for all five steps of a parcel).<br/>"
-    "<b>2.</b> Sequence: pick the checkpoint named in the parcel's table, for example <b>CP1: Origin hub (packing)</b>.<br/>"
-    "<b>3.</b> Login token: <b>test123</b> (the app remembers it).<br/>"
-    "<b>4.</b> Photos: choose <b>Top (courier seal across the lid)</b>, take the photo; then <b>Front (box sticker)</b>; "
-    "then <b>Seal close-up</b>. Retake any photo the app marks \"Retake recommended\".<br/>"
-    "<b>5.</b> Weight (CP1, CP2, CP5 only): How was it weighed? <b>Typed from a scale display (three readings)</b>, "
-    "Scale ID <b>KITCHEN-1</b>, then the three readings. At CP3 and CP4 the app says \"Not weighed\": skip it.<br/>"
-    "<b>6.</b> Seals and IDs: press Scan next to each field the app shows and scan the label from the table; set the state "
-    "only where the table says something other than INTACT. Leave the customer code empty.<br/>"
-    "<b>7.</b> Press <b>Submit Checkpoint Observation</b> and wait for the green \"Checkpoint Accepted\" box, then go to the next step.", P))
+    "Set <b>Sequence</b> once per round and do box A, B, C in turn. For each box:<br/>"
+    "<b>a.</b> Press <b>Scan all labels</b> and move the camera slowly over the front (journey code, box sticker), the "
+    "lid (seal) and, at CP1, CP4 and CP5, the item (tag, serial). Each code lands in its field; press Done.<br/>"
+    "<b>b.</b> Photos: Top, Front, Seal close-up (the app moves to the next side by itself).<br/>"
+    "<b>c.</b> Weight at CP1, CP2, CP5: \"Typed from a scale display (three readings)\", Scale ID KITCHEN-1, lift the "
+    "box off and on between readings. CP3 and CP4 have no weight.<br/>"
+    "<b>d.</b> Set any state the card marks (MISSING) and press <b>Submit</b>. The form clears for the next box.", P))
+rounds = [["Round", "Sequence", "Before the round"],
+          ["1", "CP1: Origin hub (packing)", "Scan the item, put it in, close the lid, stick the courier seal (FWD-) across it."],
+          ["2", "CP2: Warehouse (carrier sorting hub)", "Nothing."],
+          ["3", "CP3: Delivery handover to customer", "Box B: peel FWD-B01, take the item out, close, stick FWD-B01-X."],
+          ["4", "CP4: Return pickup from customer", "All boxes: peel the courier seal. Box C: swap in the lighter item with "
+           "SN-FAKE-C, stick BOX-C01-X over the box sticker. Scan inside (box B: item tag MISSING, no serial), close, "
+           "stick the return seal (RET-)."],
+          ["5", "CP5: Return hub", "Nothing."]]
+t = Table([[Paragraph(f"<b>{c}</b>" if r == 0 else c, CELL) for c in row] for r, row in enumerate(rounds)],
+          colWidths=[14 * mm, 52 * mm, 114 * mm])
+t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, RULE), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EDF2")),
+                       ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+story += [t, Spacer(1, 4)]
+story.append(Paragraph("About 3 minutes per box per round: 15 submissions, under an hour in total.", P))
 summary = [[Paragraph("<b>Parcel</b>", CELL), Paragraph("<b>Journey code</b>", CELL), Paragraph("<b>What happens</b>", CELL),
             Paragraph("<b>Expected verdict</b>", CELL)]]
 for p in PARCELS:
@@ -115,6 +125,32 @@ story.append(Paragraph(
     "If parcel A comes out as Stage S1 or S2 with a photo reason, the photos of two checkpoints were framed "
     "differently; that is the known framing limit, not a capture failure. If a verdict says Degraded, open the "
     "checkpoint in the console: usually the photos were dark or blurred and the weights were not entered.", P))
+
+story.append(PageBreak())
+story.append(Paragraph("For the paper: what to keep", H1))
+story.append(Paragraph(
+    "Take these screenshots as you go (phone: power + volume down; laptop: Win + Shift + S). Name them as listed.", P))
+shots = [["File name", "Where", "What it shows"],
+         ["P1_cp1_form.png", "Phone, round 1, box A", "CP1 form filled in: photos checked, weights, every ID"],
+         ["P2_cp1_accepted.png", "Phone, after Submit", "Green \"Checkpoint Accepted\" box with the evidence fingerprint and the photo ID check"],
+         ["P3_cp3_doorstep.png", "Phone, round 3, box B", "Doorstep form: \"Not weighed\", only the courier seal and box sticker"],
+         ["P4_cp4_return.png", "Phone, round 4, box C", "Return check: return seal, new box sticker, fake serial"],
+         ["C1_list.png", "Console", "The three journeys under Your captures"],
+         ["C2_A_verdict.png", "Console, A, after Analyze", "Nothing changed: all five stations green"],
+         ["C3_B_verdict.png", "Console, B", "Changed during delivery: S2 marked, the customer cleared"],
+         ["C4_B_cp3_photos.png", "Console, B, click CP3", "Seal close-up at CP1 next to CP3: different seal"],
+         ["C5_C_verdict.png", "Console, C", "Changed while with the customer: S3 marked"],
+         ["C6_C_cp4_photos.png", "Console, C, click CP4", "Front at CP1 next to CP4: new box sticker"],
+         ["R_A.pdf, R_B.pdf, R_C.pdf", "Console, Download report", "The evidence report of each journey"]]
+t = Table([[Paragraph(f"<b>{c}</b>" if r == 0 else c, CELL) for c in row] for r, row in enumerate(shots)],
+          colWidths=[44 * mm, 46 * mm, 90 * mm])
+t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, RULE), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EDF2")),
+                       ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+story += [t, Spacer(1, 6)]
+story.append(Paragraph(
+    "The data itself is saved on the laptop: <b>Real_Inputs\\JRN-TEST-A01\\</b> (and B01, C01) holds the original "
+    "photos, the stamped photos, journey.json and readings.csv. Keep these folders with the screenshots; they are the "
+    "test record.", P))
 
 for p in PARCELS:
     story.append(PageBreak())
