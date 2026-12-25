@@ -1,0 +1,1571 @@
+{
+ "mask": "full",
+ "which": "ablations",
+ "params": {
+  "local": {
+   "theta": 0.7,
+   "visual_threshold": 0.08,
+   "visual_method": "local",
+   "cal_score": 1.8457,
+   "stage_acc_det": 0.9821,
+   "n_det": 168,
+   "macro_f1": 1.0,
+   "aar": 0.8636,
+   "ubr": 0.0682,
+   "uar": 0.0119,
+   "n_non_det": 44,
+   "customer_misblame": 0.0052,
+   "false_accusation_legit": 0.0152,
+   "n_calibration": 212
+  },
+  "global": {
+   "theta": 0.5,
+   "visual_threshold": 0.7,
+   "visual_method": "global",
+   "cal_score": 1.7743,
+   "stage_acc_det": 0.9107,
+   "n_det": 168,
+   "macro_f1": 0.9413,
+   "aar": 0.8636,
+   "ubr": 0.0682,
+   "uar": 0.006,
+   "n_non_det": 44,
+   "customer_misblame": 0.0105,
+   "false_accusation_legit": 0.0152,
+   "n_calibration": 212
+  }
+ },
+ "n_test": 860,
+ "table": [
+  {
+   "method": "Full (Alg. 1)",
+   "stage_acc_det": 0.9233,
+   "n_det": 678,
+   "macro_f1": 0.9365,
+   "aar": 0.956,
+   "ubr": 0.0165,
+   "uar": 0.0103,
+   "n_non_det": 182,
+   "customer_misblame": 0.0065,
+   "false_accusation_legit": 0.0849,
+   "stage_acc_ci": [
+    0.9031,
+    0.9424
+   ],
+   "customer_misblame_ci": [
+    0.0013,
+    0.0128
+   ]
+  },
+  {
+   "method": "No quality gate",
+   "stage_acc_det": 0.7965,
+   "n_det": 678,
+   "macro_f1": 0.8752,
+   "aar": 0.4176,
+   "ubr": 0.5495,
+   "uar": 0.0,
+   "n_non_det": 182,
+   "customer_misblame": 0.0685,
+   "false_accusation_legit": 0.3475,
+   "stage_acc_ci": [
+    0.7671,
+    0.8259
+   ],
+   "customer_misblame_ci": [
+    0.0513,
+    0.0863
+   ],
+   "mcnemar_vs_ref": {
+    "ref_only_correct": 99,
+    "other_only_correct": 13,
+    "p": 0.0
+   }
+  },
+  {
+   "method": "No visual",
+   "stage_acc_det": 0.767,
+   "n_det": 678,
+   "macro_f1": 0.7731,
+   "aar": 0.9286,
+   "ubr": 0.033,
+   "uar": 0.0752,
+   "n_non_det": 182,
+   "customer_misblame": 0.022,
+   "false_accusation_legit": 0.0309,
+   "stage_acc_ci": [
+    0.7345,
+    0.7988
+   ],
+   "customer_misblame_ci": [
+    0.0125,
+    0.0335
+   ],
+   "mcnemar_vs_ref": {
+    "ref_only_correct": 123,
+    "other_only_correct": 17,
+    "p": 0.0
+   }
+  },
+  {
+   "method": "No layered seals",
+   "stage_acc_det": 0.8968,
+   "n_det": 678,
+   "macro_f1": 0.9022,
+   "aar": 0.9231,
+   "ubr": 0.0165,
+   "uar": 0.0103,
+   "n_non_det": 182,
+   "customer_misblame": 0.0065,
+   "false_accusation_legit": 0.0656,
+   "stage_acc_ci": [
+    0.8737,
+    0.9181
+   ],
+   "customer_misblame_ci": [
+    0.0013,
+    0.0128
+   ],
+   "mcnemar_vs_ref": {
+    "ref_only_correct": 26,
+    "other_only_correct": 8,
+    "p": 0.00294
+   }
+  },
+  {
+   "method": "Fixed 10 g weight threshold",
+   "stage_acc_det": 0.9159,
+   "n_det": 678,
+   "macro_f1": 0.9277,
+   "aar": 0.9505,
+   "ubr": 0.011,
+   "uar": 0.0103,
+   "n_non_det": 182,
+   "customer_misblame": 0.0065,
+   "false_accusation_legit": 0.0811,
+   "stage_acc_ci": [
+    0.8944,
+    0.9352
+   ],
+   "customer_misblame_ci": [
+    0.0013,
+    0.0129
+   ],
+   "mcnemar_vs_ref": {
+    "ref_only_correct": 7,
+    "other_only_correct": 2,
+    "p": 0.17969
+   }
+  }
+ ],
+ "subgroups": {
+  "assigned_cell": {
+   "ambiguous_evidence": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.987,
+     "ubr": 0.013,
+     "uar": 0.0,
+     "n_non_det": 77,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.987,
+     "ubr": 0.013,
+     "uar": 0.0,
+     "n_non_det": 77,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.987,
+     "ubr": 0.013,
+     "uar": 0.0,
+     "n_non_det": 77,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.987,
+     "ubr": 0.013,
+     "uar": 0.0,
+     "n_non_det": 77,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 77,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 77
+   },
+   "customer_tamper": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9419,
+     "n_det": 86,
+     "macro_f1": 0.2425,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0116,
+     "n_non_det": 4,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.7558,
+     "n_det": 86,
+     "macro_f1": 0.2152,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 4,
+     "customer_misblame": 0.75,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.7791,
+     "n_det": 86,
+     "macro_f1": 0.219,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.093,
+     "n_non_det": 4,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.8721,
+     "n_det": 86,
+     "macro_f1": 0.2329,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0116,
+     "n_non_det": 4,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9186,
+     "n_det": 86,
+     "macro_f1": 0.2394,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0116,
+     "n_non_det": 4,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 90
+   },
+   "degraded_evidence": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.9091,
+     "ubr": 0.026,
+     "uar": 0.0,
+     "n_non_det": 77,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 77,
+     "customer_misblame": 0.4026,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.8701,
+     "ubr": 0.039,
+     "uar": 0.0,
+     "n_non_det": 77,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.8312,
+     "ubr": 0.026,
+     "uar": 0.0,
+     "n_non_det": 77,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.0,
+     "n_det": 0,
+     "macro_f1": 0.0,
+     "aar": 0.8831,
+     "ubr": 0.026,
+     "uar": 0.0,
+     "n_non_det": 77,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 77
+   },
+   "forward_transit_damage": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9655,
+     "n_det": 87,
+     "macro_f1": 0.2456,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 3,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 1.0,
+     "n_det": 87,
+     "macro_f1": 0.25,
+     "aar": 0.0,
+     "ubr": 0.6667,
+     "uar": 0.0,
+     "n_non_det": 3,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.3218,
+     "n_det": 87,
+     "macro_f1": 0.1217,
+     "aar": 0.6667,
+     "ubr": 0.3333,
+     "uar": 0.0345,
+     "n_non_det": 3,
+     "customer_misblame": 0.0667,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9655,
+     "n_det": 87,
+     "macro_f1": 0.2456,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 3,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9425,
+     "n_det": 87,
+     "macro_f1": 0.2426,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 3,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 90
+   },
+   "intact": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9135,
+     "n_det": 185,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0054,
+     "n_non_det": 7,
+     "customer_misblame": 0.0104,
+     "false_accusation_legit": 0.0811
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.6649,
+     "n_det": 185,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.4286,
+     "uar": 0.0,
+     "n_non_det": 7,
+     "customer_misblame": 0.0417,
+     "false_accusation_legit": 0.3351
+    },
+    "No visual": {
+     "stage_acc_det": 0.8811,
+     "n_det": 185,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0865,
+     "n_non_det": 7,
+     "customer_misblame": 0.0104,
+     "false_accusation_legit": 0.0324
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9297,
+     "n_det": 185,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0054,
+     "n_non_det": 7,
+     "customer_misblame": 0.0104,
+     "false_accusation_legit": 0.0649
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9189,
+     "n_det": 185,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0054,
+     "n_non_det": 7,
+     "customer_misblame": 0.0052,
+     "false_accusation_legit": 0.0757
+    },
+    "n": 192
+   },
+   "last_mile_tamper": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9529,
+     "n_det": 85,
+     "macro_f1": 0.244,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0118,
+     "n_non_det": 5,
+     "customer_misblame": 0.0111,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.8941,
+     "n_det": 85,
+     "macro_f1": 0.236,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 5,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.8,
+     "n_det": 85,
+     "macro_f1": 0.2222,
+     "aar": 0.8,
+     "ubr": 0.2,
+     "uar": 0.1176,
+     "n_non_det": 5,
+     "customer_misblame": 0.0667,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9176,
+     "n_det": 85,
+     "macro_f1": 0.2393,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0118,
+     "n_non_det": 5,
+     "customer_misblame": 0.0111,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9176,
+     "n_det": 85,
+     "macro_f1": 0.2393,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0118,
+     "n_non_det": 5,
+     "customer_misblame": 0.0333,
+     "false_accusation_legit": 0.0
+    },
+    "n": 90
+   },
+   "permitted_flyer": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.8919,
+     "n_det": 74,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0135,
+     "n_non_det": 3,
+     "customer_misblame": 0.013,
+     "false_accusation_legit": 0.0946
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.6216,
+     "n_det": 74,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.6667,
+     "uar": 0.0,
+     "n_non_det": 3,
+     "customer_misblame": 0.1039,
+     "false_accusation_legit": 0.3784
+    },
+    "No visual": {
+     "stage_acc_det": 0.9459,
+     "n_det": 74,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.027,
+     "n_non_det": 3,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.027
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9189,
+     "n_det": 74,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0135,
+     "n_non_det": 3,
+     "customer_misblame": 0.013,
+     "false_accusation_legit": 0.0676
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.8919,
+     "n_det": 74,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0135,
+     "n_non_det": 3,
+     "customer_misblame": 0.013,
+     "false_accusation_legit": 0.0946
+    },
+    "n": 77
+   },
+   "reverse_transit_tamper": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.8289,
+     "n_det": 76,
+     "macro_f1": 0.2266,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0395,
+     "n_non_det": 1,
+     "customer_misblame": 0.013,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.7632,
+     "n_det": 76,
+     "macro_f1": 0.2164,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 1,
+     "customer_misblame": 0.039,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.6974,
+     "n_det": 76,
+     "macro_f1": 0.2054,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.1053,
+     "n_non_det": 1,
+     "customer_misblame": 0.013,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.8026,
+     "n_det": 76,
+     "macro_f1": 0.2226,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0395,
+     "n_non_det": 1,
+     "customer_misblame": 0.013,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.8421,
+     "n_det": 76,
+     "macro_f1": 0.2286,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0395,
+     "n_non_det": 1,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 77
+   },
+   "warehouse_substitution": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9647,
+     "n_det": 85,
+     "macro_f1": 0.2455,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 5,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 1.0,
+     "n_det": 85,
+     "macro_f1": 0.25,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 5,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.8353,
+     "n_det": 85,
+     "macro_f1": 0.2276,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0471,
+     "n_non_det": 5,
+     "customer_misblame": 0.0222,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.8235,
+     "n_det": 85,
+     "macro_f1": 0.2258,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 5,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9647,
+     "n_det": 85,
+     "macro_f1": 0.2455,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 5,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 90
+   }
+  },
+  "seal_action": {
+   "all_decoy": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9647,
+     "n_det": 85,
+     "macro_f1": 0.2455,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 5,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 1.0,
+     "n_det": 85,
+     "macro_f1": 0.25,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 5,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.8353,
+     "n_det": 85,
+     "macro_f1": 0.2276,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0471,
+     "n_non_det": 5,
+     "customer_misblame": 0.0222,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.8235,
+     "n_det": 85,
+     "macro_f1": 0.2258,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 5,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9647,
+     "n_det": 85,
+     "macro_f1": 0.2455,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 5,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 90
+   },
+   "cloned": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9,
+     "n_det": 30,
+     "macro_f1": 0.6972,
+     "aar": 0.9333,
+     "ubr": 0.0,
+     "uar": 0.0333,
+     "n_non_det": 15,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.7667,
+     "n_det": 30,
+     "macro_f1": 0.6077,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 15,
+     "customer_misblame": 0.1176,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.8333,
+     "n_det": 30,
+     "macro_f1": 0.6696,
+     "aar": 0.8667,
+     "ubr": 0.0667,
+     "uar": 0.1333,
+     "n_non_det": 15,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9,
+     "n_det": 30,
+     "macro_f1": 0.6972,
+     "aar": 0.9333,
+     "ubr": 0.0,
+     "uar": 0.0333,
+     "n_non_det": 15,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.8333,
+     "n_det": 30,
+     "macro_f1": 0.6516,
+     "aar": 0.8667,
+     "ubr": 0.0,
+     "uar": 0.0333,
+     "n_non_det": 15,
+     "customer_misblame": 0.0294,
+     "false_accusation_legit": 0.0
+    },
+    "n": 45
+   },
+   "flyer_replaced_logged": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.8919,
+     "n_det": 74,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0135,
+     "n_non_det": 3,
+     "customer_misblame": 0.013,
+     "false_accusation_legit": 0.0946
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.6216,
+     "n_det": 74,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.6667,
+     "uar": 0.0,
+     "n_non_det": 3,
+     "customer_misblame": 0.1039,
+     "false_accusation_legit": 0.3784
+    },
+    "No visual": {
+     "stage_acc_det": 0.9459,
+     "n_det": 74,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.027,
+     "n_non_det": 3,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.027
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9189,
+     "n_det": 74,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0135,
+     "n_non_det": 3,
+     "customer_misblame": 0.013,
+     "false_accusation_legit": 0.0676
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.8919,
+     "n_det": 74,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0135,
+     "n_non_det": 3,
+     "customer_misblame": 0.013,
+     "false_accusation_legit": 0.0946
+    },
+    "n": 77
+   },
+   "none": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9301,
+     "n_det": 272,
+     "macro_f1": 0.2456,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0037,
+     "n_non_det": 10,
+     "customer_misblame": 0.0071,
+     "false_accusation_legit": 0.0811
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.7721,
+     "n_det": 272,
+     "macro_f1": 0.25,
+     "aar": 0.0,
+     "ubr": 0.5,
+     "uar": 0.0,
+     "n_non_det": 10,
+     "customer_misblame": 0.0284,
+     "false_accusation_legit": 0.3351
+    },
+    "No visual": {
+     "stage_acc_det": 0.7022,
+     "n_det": 272,
+     "macro_f1": 0.1217,
+     "aar": 0.9,
+     "ubr": 0.1,
+     "uar": 0.0699,
+     "n_non_det": 10,
+     "customer_misblame": 0.0284,
+     "false_accusation_legit": 0.0324
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9412,
+     "n_det": 272,
+     "macro_f1": 0.2456,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0037,
+     "n_non_det": 10,
+     "customer_misblame": 0.0071,
+     "false_accusation_legit": 0.0649
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9265,
+     "n_det": 272,
+     "macro_f1": 0.2426,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0037,
+     "n_non_det": 10,
+     "customer_misblame": 0.0035,
+     "false_accusation_legit": 0.0757
+    },
+    "n": 282
+   },
+   "replaced": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9263,
+     "n_det": 95,
+     "macro_f1": 0.7083,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0211,
+     "n_non_det": 31,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.8105,
+     "n_det": 95,
+     "macro_f1": 0.6414,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 31,
+     "customer_misblame": 0.1613,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.8105,
+     "n_det": 95,
+     "macro_f1": 0.6432,
+     "aar": 0.9355,
+     "ubr": 0.0323,
+     "uar": 0.0947,
+     "n_non_det": 31,
+     "customer_misblame": 0.0323,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.8316,
+     "n_det": 95,
+     "macro_f1": 0.6582,
+     "aar": 0.871,
+     "ubr": 0.0,
+     "uar": 0.0211,
+     "n_non_det": 31,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9263,
+     "n_det": 95,
+     "macro_f1": 0.7083,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0211,
+     "n_non_det": 31,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 126
+   },
+   "subtle": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.8649,
+     "n_det": 37,
+     "macro_f1": 0.6742,
+     "aar": 0.9333,
+     "ubr": 0.0333,
+     "uar": 0.027,
+     "n_non_det": 90,
+     "customer_misblame": 0.0088,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.8108,
+     "n_det": 37,
+     "macro_f1": 0.6442,
+     "aar": 0.8444,
+     "ubr": 0.1556,
+     "uar": 0.0,
+     "n_non_det": 90,
+     "customer_misblame": 0.0351,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.6486,
+     "n_det": 37,
+     "macro_f1": 0.5619,
+     "aar": 0.9444,
+     "ubr": 0.0222,
+     "uar": 0.0811,
+     "n_non_det": 90,
+     "customer_misblame": 0.0088,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.8649,
+     "n_det": 37,
+     "macro_f1": 0.6742,
+     "aar": 0.9444,
+     "ubr": 0.0222,
+     "uar": 0.027,
+     "n_non_det": 90,
+     "customer_misblame": 0.0088,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.8108,
+     "n_det": 37,
+     "macro_f1": 0.6407,
+     "aar": 0.9333,
+     "ubr": 0.0222,
+     "uar": 0.027,
+     "n_non_det": 90,
+     "customer_misblame": 0.0175,
+     "false_accusation_legit": 0.0
+    },
+    "n": 127
+   },
+   "torn": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9176,
+     "n_det": 85,
+     "macro_f1": 0.7047,
+     "aar": 0.9643,
+     "ubr": 0.0,
+     "uar": 0.0118,
+     "n_non_det": 28,
+     "customer_misblame": 0.0119,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.8118,
+     "n_det": 85,
+     "macro_f1": 0.6526,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 28,
+     "customer_misblame": 0.1667,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.7294,
+     "n_det": 85,
+     "macro_f1": 0.6037,
+     "aar": 0.8929,
+     "ubr": 0.0357,
+     "uar": 0.1176,
+     "n_non_det": 28,
+     "customer_misblame": 0.0357,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.8941,
+     "n_det": 85,
+     "macro_f1": 0.6832,
+     "aar": 0.8571,
+     "ubr": 0.0357,
+     "uar": 0.0118,
+     "n_non_det": 28,
+     "customer_misblame": 0.0119,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9176,
+     "n_det": 85,
+     "macro_f1": 0.7104,
+     "aar": 0.9643,
+     "ubr": 0.0,
+     "uar": 0.0118,
+     "n_non_det": 28,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 113
+   }
+  },
+  "mass_band": {
+   "0": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.8077,
+     "n_det": 78,
+     "macro_f1": 0.8487,
+     "aar": 0.9565,
+     "ubr": 0.0109,
+     "uar": 0.0385,
+     "n_non_det": 92,
+     "customer_misblame": 0.0131,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.8462,
+     "n_det": 78,
+     "macro_f1": 0.8532,
+     "aar": 0.8261,
+     "ubr": 0.1739,
+     "uar": 0.0,
+     "n_non_det": 92,
+     "customer_misblame": 0.0392,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.4615,
+     "n_det": 78,
+     "macro_f1": 0.5333,
+     "aar": 0.9239,
+     "ubr": 0.0326,
+     "uar": 0.1026,
+     "n_non_det": 92,
+     "customer_misblame": 0.0458,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.5897,
+     "n_det": 78,
+     "macro_f1": 0.6913,
+     "aar": 0.9239,
+     "ubr": 0.0109,
+     "uar": 0.0385,
+     "n_non_det": 92,
+     "customer_misblame": 0.0131,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.8205,
+     "n_det": 78,
+     "macro_f1": 0.8642,
+     "aar": 0.9674,
+     "ubr": 0.0,
+     "uar": 0.0385,
+     "n_non_det": 92,
+     "customer_misblame": 0.0065,
+     "false_accusation_legit": 0.0
+    },
+    "n": 170
+   },
+   "<15": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9617,
+     "n_det": 183,
+     "macro_f1": 0.9463,
+     "aar": 0.9333,
+     "ubr": 0.0333,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.9235,
+     "n_det": 183,
+     "macro_f1": 0.8868,
+     "aar": 0.0,
+     "ubr": 0.9667,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.0526,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.5847,
+     "n_det": 183,
+     "macro_f1": 0.7236,
+     "aar": 0.8333,
+     "ubr": 0.0667,
+     "uar": 0.0601,
+     "n_non_det": 30,
+     "customer_misblame": 0.0421,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9235,
+     "n_det": 183,
+     "macro_f1": 0.9076,
+     "aar": 0.8,
+     "ubr": 0.0667,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9235,
+     "n_det": 183,
+     "macro_f1": 0.9047,
+     "aar": 0.8667,
+     "ubr": 0.0333,
+     "uar": 0.0,
+     "n_non_det": 30,
+     "customer_misblame": 0.0105,
+     "false_accusation_legit": 0.0
+    },
+    "n": 213
+   },
+   ">=15": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.962,
+     "n_det": 158,
+     "macro_f1": 0.9656,
+     "aar": 0.96,
+     "ubr": 0.02,
+     "uar": 0.0127,
+     "n_non_det": 50,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.8608,
+     "n_det": 158,
+     "macro_f1": 0.8559,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 50,
+     "customer_misblame": 0.1296,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.9114,
+     "n_det": 158,
+     "macro_f1": 0.9507,
+     "aar": 0.98,
+     "ubr": 0.02,
+     "uar": 0.0886,
+     "n_non_det": 50,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9684,
+     "n_det": 158,
+     "macro_f1": 0.9714,
+     "aar": 0.98,
+     "ubr": 0.0,
+     "uar": 0.0127,
+     "n_non_det": 50,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.962,
+     "n_det": 158,
+     "macro_f1": 0.9656,
+     "aar": 0.96,
+     "ubr": 0.02,
+     "uar": 0.0127,
+     "n_non_det": 50,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 208
+   },
+   "n/a": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9073,
+     "n_det": 259,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0077,
+     "n_non_det": 10,
+     "customer_misblame": 0.0112,
+     "false_accusation_legit": 0.0849
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.6525,
+     "n_det": 259,
+     "macro_f1": 0.0,
+     "aar": 0.0,
+     "ubr": 0.5,
+     "uar": 0.0,
+     "n_non_det": 10,
+     "customer_misblame": 0.0595,
+     "false_accusation_legit": 0.3475
+    },
+    "No visual": {
+     "stage_acc_det": 0.8996,
+     "n_det": 259,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0695,
+     "n_non_det": 10,
+     "customer_misblame": 0.0074,
+     "false_accusation_legit": 0.0309
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9266,
+     "n_det": 259,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0077,
+     "n_non_det": 10,
+     "customer_misblame": 0.0112,
+     "false_accusation_legit": 0.0656
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9112,
+     "n_det": 259,
+     "macro_f1": 0.0,
+     "aar": 1.0,
+     "ubr": 0.0,
+     "uar": 0.0077,
+     "n_non_det": 10,
+     "customer_misblame": 0.0074,
+     "false_accusation_legit": 0.0811
+    },
+    "n": 269
+   }
+  },
+  "serial_changed": {
+   "no": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9291,
+     "n_det": 508,
+     "macro_f1": 0.9501,
+     "aar": 0.9609,
+     "ubr": 0.0156,
+     "uar": 0.0079,
+     "n_non_det": 128,
+     "customer_misblame": 0.005,
+     "false_accusation_legit": 0.0849
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.7795,
+     "n_det": 508,
+     "macro_f1": 0.893,
+     "aar": 0.5938,
+     "ubr": 0.3594,
+     "uar": 0.0,
+     "n_non_det": 128,
+     "customer_misblame": 0.0586,
+     "false_accusation_legit": 0.3475
+    },
+    "No visual": {
+     "stage_acc_det": 0.7618,
+     "n_det": 508,
+     "macro_f1": 0.7356,
+     "aar": 0.9531,
+     "ubr": 0.0156,
+     "uar": 0.0728,
+     "n_non_det": 128,
+     "customer_misblame": 0.0235,
+     "false_accusation_legit": 0.0309
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.8898,
+     "n_det": 508,
+     "macro_f1": 0.8725,
+     "aar": 0.9062,
+     "ubr": 0.0234,
+     "uar": 0.0079,
+     "n_non_det": 128,
+     "customer_misblame": 0.005,
+     "false_accusation_legit": 0.0656
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9232,
+     "n_det": 508,
+     "macro_f1": 0.942,
+     "aar": 0.9531,
+     "ubr": 0.0078,
+     "uar": 0.0079,
+     "n_non_det": 128,
+     "customer_misblame": 0.0034,
+     "false_accusation_legit": 0.0811
+    },
+    "n": 636
+   },
+   "yes": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9059,
+     "n_det": 170,
+     "macro_f1": 0.9203,
+     "aar": 0.9444,
+     "ubr": 0.0185,
+     "uar": 0.0176,
+     "n_non_det": 54,
+     "customer_misblame": 0.0113,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.8471,
+     "n_det": 170,
+     "macro_f1": 0.8463,
+     "aar": 0.0,
+     "ubr": 1.0,
+     "uar": 0.0,
+     "n_non_det": 54,
+     "customer_misblame": 0.1017,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.7824,
+     "n_det": 170,
+     "macro_f1": 0.8349,
+     "aar": 0.8704,
+     "ubr": 0.0741,
+     "uar": 0.0824,
+     "n_non_det": 54,
+     "customer_misblame": 0.0169,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9176,
+     "n_det": 170,
+     "macro_f1": 0.9348,
+     "aar": 0.963,
+     "ubr": 0.0,
+     "uar": 0.0176,
+     "n_non_det": 54,
+     "customer_misblame": 0.0113,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.8941,
+     "n_det": 170,
+     "macro_f1": 0.911,
+     "aar": 0.9444,
+     "ubr": 0.0185,
+     "uar": 0.0176,
+     "n_non_det": 54,
+     "customer_misblame": 0.0169,
+     "false_accusation_legit": 0.0
+    },
+    "n": 224
+   }
+  },
+  "nuisance": {
+   "any nuisance": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.8563,
+     "n_det": 355,
+     "macro_f1": 0.8815,
+     "aar": 0.9362,
+     "ubr": 0.0213,
+     "uar": 0.0197,
+     "n_non_det": 94,
+     "customer_misblame": 0.0125,
+     "false_accusation_legit": 0.1618
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.6141,
+     "n_det": 355,
+     "macro_f1": 0.7618,
+     "aar": 0.4255,
+     "ubr": 0.5426,
+     "uar": 0.0,
+     "n_non_det": 94,
+     "customer_misblame": 0.0825,
+     "false_accusation_legit": 0.6618
+    },
+    "No visual": {
+     "stage_acc_det": 0.707,
+     "n_det": 355,
+     "macro_f1": 0.7298,
+     "aar": 0.8936,
+     "ubr": 0.0426,
+     "uar": 0.1408,
+     "n_non_det": 94,
+     "customer_misblame": 0.0325,
+     "false_accusation_legit": 0.0588
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.8366,
+     "n_det": 355,
+     "macro_f1": 0.849,
+     "aar": 0.9043,
+     "ubr": 0.0106,
+     "uar": 0.0197,
+     "n_non_det": 94,
+     "customer_misblame": 0.0125,
+     "false_accusation_legit": 0.125
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.8479,
+     "n_det": 355,
+     "macro_f1": 0.8706,
+     "aar": 0.9362,
+     "ubr": 0.0213,
+     "uar": 0.0197,
+     "n_non_det": 94,
+     "customer_misblame": 0.0125,
+     "false_accusation_legit": 0.1544
+    },
+    "n": 449
+   },
+   "no nuisance": {
+    "Full (Alg. 1)": {
+     "stage_acc_det": 0.9969,
+     "n_det": 323,
+     "macro_f1": 0.9966,
+     "aar": 0.9773,
+     "ubr": 0.0114,
+     "uar": 0.0,
+     "n_non_det": 88,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "No quality gate": {
+     "stage_acc_det": 0.9969,
+     "n_det": 323,
+     "macro_f1": 0.9966,
+     "aar": 0.4091,
+     "ubr": 0.5568,
+     "uar": 0.0,
+     "n_non_det": 88,
+     "customer_misblame": 0.0535,
+     "false_accusation_legit": 0.0
+    },
+    "No visual": {
+     "stage_acc_det": 0.8328,
+     "n_det": 323,
+     "macro_f1": 0.8218,
+     "aar": 0.9659,
+     "ubr": 0.0227,
+     "uar": 0.0031,
+     "n_non_det": 88,
+     "customer_misblame": 0.0107,
+     "false_accusation_legit": 0.0
+    },
+    "No layered seals": {
+     "stage_acc_det": 0.9628,
+     "n_det": 323,
+     "macro_f1": 0.96,
+     "aar": 0.9432,
+     "ubr": 0.0227,
+     "uar": 0.0,
+     "n_non_det": 88,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "Fixed 10 g weight threshold": {
+     "stage_acc_det": 0.9907,
+     "n_det": 323,
+     "macro_f1": 0.9901,
+     "aar": 0.9659,
+     "ubr": 0.0,
+     "uar": 0.0,
+     "n_non_det": 88,
+     "customer_misblame": 0.0,
+     "false_accusation_legit": 0.0
+    },
+    "n": 411
+   }
+  }
+ },
+ "omega_counts": {
+  "OBS_DEGRADED_INCOMPLETE": 105,
+  "OBS_DETERMINABLE": 678,
+  "OBS_INDISTINGUISHABLE": 77
+ },
+ "watermark": "SIMULATION STUDY \u2014 NOT PHYSICAL DATA"
+}

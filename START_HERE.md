@@ -8,7 +8,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 $env:PYTHONUTF8 = "1"
 python -m pip install -e ".[dev]"
-python -m pytest tests -q                        # expect: 152 passed
+python -m pytest tests -q                        # expect: 154 passed
 python -m trinetra_link.cli app                  # TriNetra-Link Console -> http://127.0.0.1:8600
 ```
 Full step-by-step instructions: `_project_docs/guides/RUN_GUIDE_WINDOWS.md`.

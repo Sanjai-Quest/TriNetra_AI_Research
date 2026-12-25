@@ -50,6 +50,7 @@ demo_data/synthetic_120/*
 # Dynamic experiment results
 results/*
 !results/.gitkeep
+!results/sim_v31/
 
 
 

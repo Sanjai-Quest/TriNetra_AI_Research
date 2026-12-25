@@ -8,8 +8,11 @@
 > box (courier seal, box sticker, photos); the item tag and serial are read at CP1 (packing), CP4 (return check) and
 > CP5 (inspection). The courier seal faces of the photos are compared with CP4 after the return seal goes on. Only a
 > hub may log a seal replacement or added packaging. The server reads the QR codes in the photos and flags a typed ID
-> the photo contradicts. One reading is enough from an automatic scale; three when typed off a display. See
-> `research/amendments/PROTOCOL_v3.1.md`. The unused Android prototype and the legacy Java backend were removed.
+> the photo contradicts (and counts it as a seal change). One reading is enough from an automatic scale; three when
+> typed off a display. A customer handover code lets the customer co-sign the doorstep records. Journeys that end at
+> the delivery are analysed up to CP3. Study rerun: theta = 0.70, gamma = 0.08; Algorithm 1 field-mask stage accuracy
+> 88.0%, customer mis-blame 1.03% (`results/sim_v31/`; sweeps not rerun). See `research/amendments/PROTOCOL_v3.1.md`.
+> The unused Android prototype and the legacy Java backend were removed; the v2.6 staging kit is disabled.
 >
 > **Dec 2026, protocol v3.0.** A journey now has five checkpoints (origin hub, warehouse, delivery, return pickup,
 > return hub) and four stages, so the delivery agent and the customer are separate. Topology lives in
