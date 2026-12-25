@@ -113,8 +113,10 @@ def main() -> int:
                 r = c.post(f"/journeys/{p['code']}/checkpoints/{k}", files=files,
                            data={"data": json.dumps(meta)}, headers=hdr)
                 if r.status_code == 400 and "already been recorded" in r.text:
-                    print(f"  CP{k}: already recorded, kept as it is")
-                    continue
+                    print(f"  CP{k}: {p['code']} already has captures from an earlier run, so this run would mix "
+                          "old and new data. Stop the server, move Real_Inputs and data\\trinetra_store.sqlite "
+                          "aside, start the server again and rerun this script.")
+                    return 1
                 if r.status_code != 201:
                     print(f"  CP{k}: refused ({r.status_code}): {r.text[:300]}")
                     return 1
