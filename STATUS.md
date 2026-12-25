@@ -1,8 +1,16 @@
 # TriNetra-Link Research Execution Status
 
-**Protocol Version:** 3.0.0 (five checkpoints; supersedes 2.6.0)  
+**Protocol Version:** 3.1.0 (five checkpoints, field capture plan; supersedes 3.0.0)  
 **Last Updated (UTC):** 2026-12-25  
 
+> **Dec 25 2026, protocol v3.1: what each checkpoint can really see.** Hubs (CP1, CP2, CP5) weigh every parcel; the
+> doorstep (CP3, CP4) has no scale and is recorded as `NOT_WEIGHED`. CP2 and CP3 see only the outside of the closed
+> box (courier seal, box sticker, photos); the item tag and serial are read at CP1 (packing), CP4 (return check) and
+> CP5 (inspection). The courier seal faces of the photos are compared with CP4 after the return seal goes on. Only a
+> hub may log a seal replacement or added packaging. The server reads the QR codes in the photos and flags a typed ID
+> the photo contradicts. One reading is enough from an automatic scale; three when typed off a display. See
+> `research/amendments/PROTOCOL_v3.1.md`. The unused Android prototype and the legacy Java backend were removed.
+>
 > **Dec 2026, protocol v3.0.** A journey now has five checkpoints (origin hub, warehouse, delivery, return pickup,
 > return hub) and four stages, so the delivery agent and the customer are separate. Topology lives in
 > `trinetra_link/topology.py`; the protocol is `research/amendments/PROTOCOL_v3.0.md`. Changes: nine scenario cells
@@ -40,7 +48,7 @@
 - [x] **Phase B: Capture Path**
   - High-throughput FastAPI Ingest API (`ingest/api.py`).
   - Mobile web capture interface with live camera viewfinder & SHA-256 hashing (`ingest/static/capture.html`); refuses submissions without photos, records layered seals, identifier source and glare.
-  - Native Android multipart client (`android/.../TriNetraLinkClient.kt`) — **not yet wired to the ingest API; use the web capture page for the study.**
+  - Installable phone app (PWA) served by the capture server; shows only the fields each checkpoint records (`GET /capture-plan`). The old native Android prototype was removed.
   - Complete Mobile Capture Standard Operating Procedure (`docs/capture_SOP.md`).
 
 - [x] **Phase C: Staging, Scale, and Truth Tools**

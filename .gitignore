@@ -75,3 +75,4 @@ _project_docs/paper/*.pdf
 _project_docs/guides/*.pdf
 _project_docs/samples/*.pdf
 
+old_captures_*/

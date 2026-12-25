@@ -12,16 +12,6 @@
       "sigma_g": 0.5,
       "delta_g": 0.1
     },
-    "SCALE_DOOR_03": {
-      "scale_id": "SCALE_DOOR_03",
-      "sigma_g": 1.0,
-      "delta_g": 0.2
-    },
-    "SCALE_DOOR_04": {
-      "scale_id": "SCALE_DOOR_04",
-      "sigma_g": 1.0,
-      "delta_g": 0.2
-    },
     "SCALE_RET_05": {
       "scale_id": "SCALE_RET_05",
       "sigma_g": 0.5,

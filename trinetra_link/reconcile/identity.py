@@ -4,6 +4,7 @@ from enum import Enum
 from typing import List, NamedTuple, Optional, Tuple
 
 from trinetra_link.schema.models import CheckpointObservation
+from trinetra_link.topology import observes
 
 
 class ConflictType(str, Enum):
@@ -52,7 +53,7 @@ def evaluate_verdict_service_parity(
     condition_status: Optional[str] = "NORMAL",
 ) -> VerdictResult:
     """
-    Exact Python port of backend/src/main/java/com/trinetra/verdict/service/VerdictService.java.
+    Python port of the rule order of the earlier Java verdict service (baseline B5).
     Evaluates identity and evidence continuity in strict priority order (Rules 1 to 6).
     """
     # Rule 1: Serial identity is incomplete
@@ -141,23 +142,28 @@ def reconcile_identity(
         (is_identity_anomaly, list_of_mismatch_descriptions)
     """
     mismatches: List[str] = []
+    k = obs_current.cp_index
+    # A field the checkpoint cannot observe (topology.CAPTURE_PLAN: the box is closed at CP2 and CP3)
+    # is unknown there, not missing. A blank field the checkpoint should have read counts as missing.
+    sees_box = observes(k, "L2_BOX")
+    sees_inside = observes(k, "serial") or has_text(obs_current.serial) or has_text(obs_current.imei)
 
-    # 1. Seal QR code matching
-    if obs_baseline.seal_qr is not None:
+    # 1. Seal QR code matching (the box ID sticker on the outside)
+    if obs_baseline.seal_qr is not None and (sees_box or has_text(obs_current.seal_qr)):
         if not obs_current.seal_qr:
             mismatches.append("Seal QR missing at current checkpoint")
         elif not same_text(obs_baseline.seal_qr, obs_current.seal_qr):
             mismatches.append(f"Seal QR mismatch (expected '{obs_baseline.seal_qr}', observed '{obs_current.seal_qr}')")
 
     # 2. Serial number matching
-    if obs_baseline.serial is not None:
+    if obs_baseline.serial is not None and sees_inside:
         if not obs_current.serial:
             mismatches.append("Serial number missing at current checkpoint")
         elif not same_text(obs_baseline.serial, obs_current.serial):
             mismatches.append(f"Serial number mismatch (expected '{obs_baseline.serial}', observed '{obs_current.serial}')")
 
     # 3. IMEI matching
-    if obs_baseline.imei is not None:
+    if obs_baseline.imei is not None and sees_inside:
         if not obs_current.imei:
             mismatches.append("IMEI missing at current checkpoint")
         elif not same_text(obs_baseline.imei, obs_current.imei):

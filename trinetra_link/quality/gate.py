@@ -53,6 +53,7 @@ class QualityGate:
             weights_g=observation.weights_g,
             scale_status=observation.scale_status,
             min_readings=scale_cfg.get("min_readings", 3),
+            min_readings_auto=scale_cfg.get("min_readings_auto", 1),
             min_weight_g=scale_cfg.get("min_weight_g", 1.0),
             max_spread_g=scale_cfg.get("max_spread_g"),
             scale_sigma=scale_sigma,

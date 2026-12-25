@@ -64,19 +64,21 @@ story = []
 story.append(Paragraph("TriNetra-Link capture test kit", H1))
 story.append(Paragraph(
     "Three dummy parcels to check that the phone app, the capture server and the console work together. Print this "
-    "file (or show the QR codes on a laptop screen and scan them from there). Cut out the labels of each parcel and "
-    "stick them on a box: the box sticker on the lid, the item tag on whatever is inside, the flyer seal on the outer "
-    "bag or wrapping. Keep the replacement labels (marked <b>tamper</b>) aside until the step that uses them.", P))
+    "file (or show the QR codes on a laptop screen and scan them from there). Cut out the labels of each parcel. Stick "
+    "the journey code and the box sticker on the FRONT of the box, the item tag on whatever is inside, and the courier "
+    "seal across the lid so that opening the box breaks it. Keep the return seal and the labels marked <b>tamper</b> "
+    "aside until the step that uses them.", P))
 story.append(Paragraph("Before you start", H2))
 story.append(Paragraph(
     "1. The capture server and the console are running on the laptop, and the phone reaches the app at "
     "<b>http://localhost:8000</b> (after <b>adb reverse tcp:8000 tcp:8000</b>). Token: <b>test123</b>.<br/>"
-    "2. Weights: weigh the box on a kitchen scale three times, or type the three weights given in the tables. Scale ID "
-    "<b>KITCHEN-1</b>, status <b>Manual</b>.<br/>"
-    "3. Photos: at every checkpoint take TOP, FRONT and SEAL from the same spot. From CP2 on, line the box up with the "
-    "faint CP1 photo the app shows. A different angle can be read as a change to the box.<br/>"
-    "4. Use the <b>Scan</b> buttons for the journey code, box seal QR, serial number and the layered seals. Leave "
-    "fields not listed for a checkpoint empty (for example the return flyer before CP4).<br/>"
+    "2. Weights only at the hubs (CP1, CP2, CP5): weigh the box on a kitchen scale three times, or type the three "
+    "weights in the tables. Pick <b>Typed from a scale display</b>, scale ID <b>KITCHEN-1</b>. CP3 and CP4 are at the "
+    "customer's door, so the app does not ask for a weight there.<br/>"
+    "3. Photos: at every checkpoint take TOP (the lid with the seal), FRONT (the box sticker) and SEAL (close-up of "
+    "the seal) from the same spot. From CP2 on, line the box up with the faint photo the app shows.<br/>"
+    "4. The app shows only what the checkpoint can see. CP2 and CP3 see the outside of the closed box: courier seal "
+    "and box sticker. The item tag and serial are entered at CP1, CP4 and CP5, where the box is open.<br/>"
     "5. After CP5, refresh the console at <b>http://127.0.0.1:8600</b>, find the journey under \"Your captures\" "
     "and press <b>Analyze</b>.", P))
 summary = [[Paragraph("<b>Parcel</b>", CELL), Paragraph("<b>Journey code</b>", CELL), Paragraph("<b>What happens</b>", CELL),
@@ -98,24 +100,26 @@ for p in PARCELS:
     story.append(Paragraph(p["title"], H1))
     story.append(Paragraph(f"Journey code <b>{p['code']}</b>. {p['story']} Expected verdict: <b>{p['verdict']}</b>.", P))
     i = p["ids"]
-    labels = [label(p["code"], "journey code (stick on the box side)"), label(i["box"], "L2 box sticker = box seal QR"),
-              label(i["tag"], "L3 item tag (on the item)"), label(i["fwd"], "L1 forward flyer seal (CP1 to CP3)"),
-              label(i["ret"], "L1 return flyer seal (from CP4)"), label(i["serial"], "serial number (on the item)")]
+    labels = [label(p["code"], "journey code (box front)"), label(i["box"], "box sticker (box front)"),
+              label(i["tag"], "item tag (on the item)"), label(i["fwd"], "courier seal (across the lid, CP1)"),
+              label(i["ret"], "return seal (across the lid, CP4)"), label(i["serial"], "serial number (on the item)")]
     if "fwd_new" in i:
-        labels.append(label(i["fwd_new"], "<b>tamper</b>: new flyer seal, stick before CP3"))
+        labels.append(label(i["fwd_new"], "<b>tamper</b>: agent's own seal, before CP3"))
     if "box_new" in i:
         labels.append(label(i["box_new"], "<b>tamper</b>: new box sticker, stick before CP4"))
         labels.append(label(i["serial_new"], "<b>tamper</b>: serial of the swapped item"))
     story.append(grid(labels))
     story.append(Paragraph("What to enter at each checkpoint", H2))
     rows = [[Paragraph(h, CELLB) for h in ("CP", "Scan / enter", "Weights (g)", "Seal states", "Do this first")]]
+    NICE = {"L1_FWD": "Courier seal", "L1_RET": "Return seal", "L2_BOX": "Box sticker", "L3_ITEM": "Item tag"}
     for k in range(1, 6):
         e = entries(p, k)
-        seals = "<br/>".join(f"{l}: {sid or '(empty)'}" for l, sid, _ in e["seals"])
-        states = "<br/>".join(f"{l}: {st}" for l, _, st in e["seals"])
+        seals = "<br/>".join(f"{NICE[l]}: {sid or '(empty)'}" for l, sid, _ in e["seals"])
+        states = "<br/>".join(f"{NICE[l]}: {st}" for l, _, st in e["seals"])
+        ser = f"<br/>Serial: {e['serial'] or '(empty)'}" if k in (1, 4, 5) else ""
+        wtxt = ", ".join(f"{w:.1f}" for w in e["weights"]) if e["weights"] else "not weighed (door)"
         rows.append([Paragraph(f"<b>CP{k}</b><br/>{NAMES[k]}", CELL),
-                     Paragraph(f"Box seal QR: {e['seal_qr']}<br/>Serial: {e['serial']}<br/>{seals}", CELL),
-                     Paragraph(", ".join(f"{w:.1f}" for w in p["cps"][k]["w"]), CELL),
+                     Paragraph(f"{seals}{ser}", CELL), Paragraph(wtxt, CELL),
                      Paragraph(states, CELL), Paragraph(p["cps"][k]["do"] or "Nothing changes.", CELL)])
     t = Table(rows, colWidths=[24 * mm, 50 * mm, 26 * mm, 34 * mm, 46 * mm], repeatRows=1)
     t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, RULE), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EDF2")),

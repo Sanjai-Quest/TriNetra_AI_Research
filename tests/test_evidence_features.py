@@ -51,10 +51,10 @@ def _edit(folder, fn):
 
 def test_edited_reading_breaks_the_chain(tmp_path):
     d = _copy(tmp_path)
-    _edit(d, lambda j: j["checkpoints"][3]["weights_g"].__setitem__(0, 295.0))
+    _edit(d, lambda j: j["checkpoints"][4]["weights_g"].__setitem__(0, 295.0))  # CP5, a hub reading
     res = verify_chain(load_folder(d))
     assert res["status"] == "broken"
-    assert any("CP4" in p and "changed after capture" in p for p in res["problems"])
+    assert any("CP5" in p and "changed after capture" in p for p in res["problems"])
 
 
 def test_replaced_photo_breaks_the_chain(tmp_path):

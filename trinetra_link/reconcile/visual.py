@@ -7,6 +7,60 @@ import numpy as np
 from skimage.metrics import structural_similarity as ssim
 
 from trinetra_link.schema.models import CheckpointObservation
+from trinetra_link.topology import HUB_CPS, PICKUP_CP
+
+# Faces that show the courier seal across the box opening. That seal is cut by the customer and a new
+# return seal goes on at the pickup, so these faces legitimately change at CP4 (and after a logged,
+# permitted seal replacement). Other faces (front, back, label) keep CP1 as their reference throughout.
+SEAL_FACES = frozenset({"top", "seal"})
+
+
+def seal_reset(cp: Optional[CheckpointObservation]) -> bool:
+    """True when the courier seal is (re)applied at this checkpoint: the return pickup or a logged replacement."""
+    if cp is None:
+        return False
+    if cp.cp_index == PICKUP_CP:
+        return True
+    if cp.cp_index not in HUB_CPS:
+        return False  # a doorstep checkpoint cannot excuse a seal change (see reconcile.seals)
+    if cp.permitted_packaging_change:
+        return True
+    from trinetra_link.reconcile.seals import _logged_flyer_replacement
+    return _logged_flyer_replacement(cp) is not None
+
+
+def visual_reference(cps: Dict[int, CheckpointObservation], k: int) -> Dict[str, int]:
+    """Reference checkpoint for each face at checkpoint k (a face missing from the map is not compared)."""
+    cur = cps.get(k)
+    ref_seal = 1
+    for j in range(2, k):
+        if seal_reset(cps.get(j)):
+            ref_seal = j
+    out: Dict[str, int] = {}
+    for im in (cps[1].images if 1 in cps else []):
+        if im.side.lower() not in SEAL_FACES:
+            out[im.side] = 1
+    if cur is not None and not seal_reset(cur) and ref_seal in cps:
+        for im in cps[ref_seal].images:
+            if im.side.lower() in SEAL_FACES:
+                out[im.side] = ref_seal
+    return out
+
+
+def visual_baseline(cps: Dict[int, CheckpointObservation], k: int, usable=None) -> CheckpointObservation:
+    """CP1 with its seal-face photos swapped for those of the checkpoint that last applied the courier seal.
+
+    ``usable(j)`` may reject a reference checkpoint whose photos are untrusted; its faces are then not compared.
+    """
+    refs = visual_reference(cps, k)
+    images = []
+    for side, j in refs.items():
+        if j != 1 and usable is not None and not usable(j):
+            continue
+        im = next((i for i in cps[j].images if i.side == side), None)
+        if im is not None:
+            images.append(im)
+    return cps[1].model_copy(update={"images": images})
 
 
 def order_corner_points(pts: np.ndarray) -> np.ndarray:

@@ -1,7 +1,7 @@
-"""Generate the five TriNetra-Link demo inputs (one folder per output type).
+"""Generate the six TriNetra-Link demo inputs (one folder per output type).
 
 Every image and number here is SIMULATED for demonstration. Each folder holds one parcel
-journey (5 checkpoints, protocol v3.0) built so the real pipeline returns one specific output type.
+journey (5 checkpoints, protocol v3.1) built so the real pipeline returns one specific output type.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import numpy as np
 from trinetra_link.integrity.chain import seal_journey
 from trinetra_link.schema.models import CheckpointObservation
 from trinetra_link.sim.simulator import SimConfig, _apply_marks, _capture, _surface_texture
+from trinetra_link.topology import NOT_WEIGHED, WEIGHED_CPS, observes
 
 OUT = Path(sys.argv[1]).resolve()
 CFG = SimConfig()
@@ -27,14 +28,12 @@ SCALES = {
     "scales": {
         "SCALE_HUB_01": {"scale_id": "SCALE_HUB_01", "sigma_g": 0.5, "delta_g": 0.1},
         "SCALE_WH_02": {"scale_id": "SCALE_WH_02", "sigma_g": 0.5, "delta_g": 0.1},
-        "SCALE_DOOR_03": {"scale_id": "SCALE_DOOR_03", "sigma_g": 1.0, "delta_g": 0.2},
-        "SCALE_DOOR_04": {"scale_id": "SCALE_DOOR_04", "sigma_g": 1.0, "delta_g": 0.2},
         "SCALE_RET_05": {"scale_id": "SCALE_RET_05", "sigma_g": 0.5, "delta_g": 0.1},
     },
 }
-CP_NAMES = {1: "CP1 Origin hub (seller dispatch)", 2: "CP2 Warehouse (carrier sorting hub)",
+CP_NAMES = {1: "CP1 Origin hub (packing)", 2: "CP2 Warehouse (carrier sorting hub)",
             3: "CP3 Delivery to customer", 4: "CP4 Return pickup from customer", 5: "CP5 Return hub"}
-CP_SCALE = {1: "SCALE_HUB_01", 2: "SCALE_WH_02", 3: "SCALE_DOOR_03", 4: "SCALE_DOOR_04", 5: "SCALE_RET_05"}
+CP_SCALE = {1: "SCALE_HUB_01", 2: "SCALE_WH_02", 5: "SCALE_RET_05"}  # no scale at the doorstep (CP3, CP4)
 
 
 def face(side: str, product: str, seal_text: str, serial: str) -> np.ndarray:
@@ -86,17 +85,22 @@ def make_journey(folder: str, code: str, product: str, mass_g: float, seed: int,
     checkpoints = []
     for k in (1, 2, 3, 4, 5):
         s = cps_spec[k]
-        sigma = SCALES["scales"][CP_SCALE[k]]["sigma_g"]
+        sigma = SCALES["scales"][CP_SCALE[k]]["sigma_g"] if k in CP_SCALE else 0.0
         true_mass = s.get("mass", mass_g)
-        if s.get("scale_error"):
+        if k not in WEIGHED_CPS:
+            readings, status = [], NOT_WEIGHED  # the doorstep: no scale
+        elif s.get("scale_error"):
             readings, status = [], "ERROR"
         else:
             readings = [round(float(true_mass + n), 2) for n in rng.normal(0.0, sigma * 0.8, size=3)]
             status = "OK"
-        # layered seals: forward flyer at CP1-CP3, return flyer at CP4-CP5, box and item seals throughout
+        # what checkpoint k can see (topology.CAPTURE_PLAN): courier seal and box sticker always, the item tag
+        # and serial only where the box is open (CP1 packing, CP4 return check, CP5 inspection)
         seals = []
         outer = "L1_FWD" if k <= 3 else "L1_RET"
         for layer in (outer, "L2_BOX", "L3_ITEM"):
+            if not observes(k, layer):
+                continue
             sid, state = ids[layer], "INTACT"
             ov = s.get("seals", {}).get(layer)
             if ov:
@@ -120,9 +124,10 @@ def make_journey(folder: str, code: str, product: str, mass_g: float, seed: int,
             "journey_code": code, "cp_index": k, "checkpoint_name": CP_NAMES[k],
             "ts_utc": (t0 + timedelta(days=[0, 1, 2, 9, 11][k - 1], hours=k)).isoformat(),
             "device_id": f"DEMO_PHONE_{k}", "operator_id": f"OP_DEMO_{k}",
-            "weights_g": readings, "scale_id": CP_SCALE[k], "scale_status": status,
+            "weights_g": readings, "scale_id": CP_SCALE[k] if k in WEIGHED_CPS else "NONE", "scale_status": status,
             "seal_qr": ids["L2_BOX"] if not s.get("seals", {}).get("L2_BOX") else s["seals"]["L2_BOX"].get("id"),
-            "serial": serial, "imei": s.get("imei_value", imei0),
+            "serial": serial if observes(k, "serial") else None,
+            "imei": s.get("imei_value", imei0) if observes(k, "serial") else None,
             "identifier_source": s.get("identifier_source", "scanned"),
             "glare_reported": bool(s.get("glare_reported", False)),
             "permitted_packaging_change": False, "tare_delta_g": 0.0,
@@ -191,27 +196,27 @@ make_journey(
     {1: {"imei": True}, 2: {}, 3: {}, 4: {},
      5: {"mass": 210.0, "tamper_marks": 0.9, "serial": "SNXX0000", "imei_value": "350000000000000",
          "seals": {"L1_RET": {"id": "RET-FAKE99", "state": "INTACT"}, "L3_ITEM": {"id": None, "state": "MISSING"}},
-         "note": "Return flyer seal ID differs; item tag missing; box re-taped"}},
+         "note": "Return seal ID differs; item tag missing; box re-taped"}},
     {"label": "ATTR_STAGE_REVERSE_TRANSIT", "meaning": "Changed between CP4 (return pickup) and CP5 (return hub): "
      "the return courier stage S4 is responsible, not the customer."},
     "A smartphone (220 g + 75 g packaging) is delivered and returned by the customer intact. Between the "
     "return pickup (CP4) and the return hub (CP5) the box is opened, the phone is swapped for a lighter "
-    "dummy and the return flyer is re-sealed. The return hub sees 85 g missing.",
+    "dummy and the box is closed with a different return seal. The return hub sees 85 g missing.",
 )
 
 # ---------------------------------------------------------------- 3. Abstain degraded (middle stop): smartwatch
 make_journey(
     "input3_Abstain_Degraded_Middle_Stop", "DEMO-WATCH-0003", "Smartwatch", 137.0, 303,
     {1: {}, 2: {}, 3: {},
-     4: {"scale_error": True, "dark": True, "blur": True, "identifier_source": "photo",
-         "note": "Night pickup: scale showed ERROR, photos dark and blurred"},
+     4: {"dark": True, "blur": True, "identifier_source": "photo",
+         "note": "Night pickup: photos dark and blurred"},
      5: {"mass": 95.0, "tamper_marks": 0.9,
          "seals": {"L2_BOX": {"id": "BOX-NEW777", "state": "INTACT"}, "L3_ITEM": {"id": None, "state": "MISSING"}},
          "note": "Box seal ID differs; item tag missing"}},
     {"label": "ATTR_ABSTAIN_DEGRADED", "meaning": "The change happened after the delivery (CP3), but the pickup "
      "evidence (CP4) is unusable, so customer (S3) and return courier (S4) cannot be separated. Send to manual review."},
     "A smartwatch (62 g + 75 g packaging) is delivered fine. The return pickup (CP4) happens at night: the "
-    "scale shows ERROR and the photos are dark and blurred. At the return hub (CP5) the watch is missing. "
+    "photos are dark and blurred, and there is no scale at the door. At the return hub (CP5) the watch is missing. "
     "It could have been taken by the customer or by the return courier.",
 )
 
@@ -248,13 +253,14 @@ make_journey(
     {1: {}, 2: {},
      3: {"mass": 98.0, "tamper_marks": 0.8,
          "seals": {"L1_FWD": {"id": "FWD-RESEAL1", "state": "INTACT"}, "L3_ITEM": {"id": None, "state": "MISSING"}},
-         "note": "Forward flyer seal ID differs at handover; item tag missing"},
+         "note": "Courier seal ID differs at handover"},
      4: {"mass": 98.0, "tamper_marks": 0.8, "seals": {"L3_ITEM": {"id": None, "state": "MISSING"}}},
      5: {"mass": 98.0, "tamper_marks": 0.8, "seals": {"L3_ITEM": {"id": None, "state": "MISSING"}}}},
     {"label": "ATTR_STAGE_LAST_MILE", "meaning": "Changed between CP2 (warehouse) and CP3 (delivery handover): "
      "the delivery agent's stage S2 is responsible. The customer received an already-changed parcel and is cleared."},
     "Wireless earbuds (55 g + 75 g packaging) leave the warehouse intact. Before handing the parcel over, the "
-    "delivery agent opens the flyer, takes the earbuds case and re-seals the flyer with a new seal. The "
-    "delivery-handover record (CP3) already shows the parcel 32 g lighter with a different flyer seal, "
-    "so the customer, who later reports the item missing, is not blamed.",
+    "delivery agent cuts the courier seal, takes the earbuds case and closes the box with a seal of his own. "
+    "The delivery-handover record (CP3) already shows a different courier seal on the lid, so the customer, "
+    "who later reports the item missing, is not blamed. (No weight is taken at the door; the return hub "
+    "later finds the box 32 g lighter.)",
 )

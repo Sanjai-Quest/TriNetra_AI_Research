@@ -66,7 +66,7 @@ def record_payload(cp: CheckpointObservation) -> Dict[str, Any]:
     }
     if cp.received_at_utc is not None:
         payload["received_at_utc"] = _ts(cp.received_at_utc)
-    for key in ("operator_role", "location_check"):  # sealed when present; older records keep their hash
+    for key in ("operator_role", "location_check", "photo_id_check"):  # sealed when present; older records keep their hash
         if getattr(cp, key, None) is not None:
             payload[key] = getattr(cp, key)
     return payload

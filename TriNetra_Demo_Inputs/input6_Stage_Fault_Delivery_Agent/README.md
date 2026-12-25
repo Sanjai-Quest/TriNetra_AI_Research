@@ -5,16 +5,16 @@
 **Expected output:** `ATTR_STAGE_LAST_MILE`
 
 ## Story
-Wireless earbuds (55 g + 75 g packaging) leave the warehouse intact. Before handing the parcel over, the delivery agent opens the flyer, takes the earbuds case and re-seals the flyer with a new seal. The delivery-handover record (CP3) already shows the parcel 32 g lighter with a different flyer seal, so the customer, who later reports the item missing, is not blamed.
+Wireless earbuds (55 g + 75 g packaging) leave the warehouse intact. Before handing the parcel over, the delivery agent cuts the courier seal, takes the earbuds case and closes the box with a seal of his own. The delivery-handover record (CP3) already shows a different courier seal on the lid, so the customer, who later reports the item missing, is not blamed. (No weight is taken at the door; the return hub later finds the box 32 g lighter.)
 
 ## What was recorded
 | Checkpoint | Weight readings (g) | Note |
 |---|---|---|
-| CP1 Origin hub (seller dispatch) | 130.10, 130.65, 130.14 | - |
+| CP1 Origin hub (packing) | 130.10, 130.65, 130.14 | - |
 | CP2 Warehouse (carrier sorting hub) | 129.78, 129.74, 129.94 | - |
-| CP3 Delivery to customer | 97.76, 98.12, 96.94 | Forward flyer seal ID differs at handover; item tag missing |
-| CP4 Return pickup from customer | 97.47, 97.45, 98.07 | - |
-| CP5 Return hub | 98.51, 97.69, 98.21 | - |
+| CP3 Delivery to customer | scale ERROR | Courier seal ID differs at handover |
+| CP4 Return pickup from customer | scale ERROR | - |
+| CP5 Return hub | 97.75, 98.17, 98.17 | - |
 
 ## Run it
 From the TriNetraAI project folder (virtual environment active):

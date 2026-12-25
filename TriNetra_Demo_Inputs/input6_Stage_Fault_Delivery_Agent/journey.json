@@ -6,7 +6,7 @@
     {
       "journey_code": "DEMO-EARBUD-0006",
       "cp_index": 1,
-      "checkpoint_name": "CP1 Origin hub (seller dispatch)",
+      "checkpoint_name": "CP1 Origin hub (packing)",
       "ts_utc": "2026-11-10T10:00:00+00:00",
       "device_id": "DEMO_PHONE_1",
       "operator_id": "OP_DEMO_1",
@@ -83,7 +83,7 @@
       "scale_id": "SCALE_WH_02",
       "scale_status": "OK",
       "seal_qr": "BOX-66095E",
-      "serial": "SN66095E",
+      "serial": null,
       "imei": null,
       "identifier_source": "scanned",
       "glare_reported": false,
@@ -98,11 +98,6 @@
         {
           "layer": "L2_BOX",
           "seal_id_read": "BOX-66095E",
-          "state": "INTACT"
-        },
-        {
-          "layer": "L3_ITEM",
-          "seal_id_read": "TAG-66095E",
           "state": "INTACT"
         }
       ],
@@ -131,7 +126,7 @@
       ],
       "operator_note": "",
       "prev_record_hash": "a6a396b71e11f89f3e52b424ea64489e7905086e33080239f23dd281f42d3688",
-      "record_hash": "dccbb8072fd66685e2a6fdc3e1575e5407baac91e8e4609e3d99c568f0f7c24c"
+      "record_hash": "6dd8bf8f5eb37410cad537724974a3582892f46fb46f1e629ff17c08e228a0c7"
     },
     {
       "journey_code": "DEMO-EARBUD-0006",
@@ -140,15 +135,11 @@
       "ts_utc": "2026-11-12T12:00:00+00:00",
       "device_id": "DEMO_PHONE_3",
       "operator_id": "OP_DEMO_3",
-      "weights_g": [
-        97.76,
-        98.12,
-        96.94
-      ],
-      "scale_id": "SCALE_DOOR_03",
-      "scale_status": "OK",
+      "weights_g": [],
+      "scale_id": "NONE",
+      "scale_status": "NOT_WEIGHED",
       "seal_qr": "BOX-66095E",
-      "serial": "SN66095E",
+      "serial": null,
       "imei": null,
       "identifier_source": "scanned",
       "glare_reported": false,
@@ -164,39 +155,34 @@
           "layer": "L2_BOX",
           "seal_id_read": "BOX-66095E",
           "state": "INTACT"
-        },
-        {
-          "layer": "L3_ITEM",
-          "seal_id_read": null,
-          "state": "MISSING"
         }
       ],
       "images": [
         {
           "side": "TOP",
           "path": "images/CP3_TOP.jpg",
-          "sha256": "eb922744bb5d344e0ce0cd4a724a0130186cb4a45ea25d0dfb3f035c4da1d828",
+          "sha256": "762ec7883d0a229a32682182f8e5a03f89a3d55df15e110ea93fd6b1abebe086",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP3_LABEL.jpg",
-          "sha256": "3f7c7cdb8d94cdf3c61aef950bc613682d9daa831722af8a0ebaaed5cba433d3",
+          "sha256": "01411a001c3998249418eb7ffa80764906059d9141f2e6d990772709af584496",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP3_SEAL.jpg",
-          "sha256": "fec5d5c884aebeb962aeae2cd59613317356a9da67a272004cfef9390c95612b",
+          "sha256": "a4e8ef92621af09339dabf057b639df79a0904d382056b1a389c3edb1190aa03",
           "w": 640,
           "h": 480
         }
       ],
-      "operator_note": "Forward flyer seal ID differs at handover; item tag missing",
-      "prev_record_hash": "dccbb8072fd66685e2a6fdc3e1575e5407baac91e8e4609e3d99c568f0f7c24c",
-      "record_hash": "3b048ee594c1c72e90db50edc5efbdf400fa2573a528b4b49de5fe87bd911a24"
+      "operator_note": "Courier seal ID differs at handover",
+      "prev_record_hash": "6dd8bf8f5eb37410cad537724974a3582892f46fb46f1e629ff17c08e228a0c7",
+      "record_hash": "a5a6de83780555587e8bda8c231e991ec128ae0ac3956b7c00ceba57a2f59127"
     },
     {
       "journey_code": "DEMO-EARBUD-0006",
@@ -205,13 +191,9 @@
       "ts_utc": "2026-11-19T13:00:00+00:00",
       "device_id": "DEMO_PHONE_4",
       "operator_id": "OP_DEMO_4",
-      "weights_g": [
-        97.47,
-        97.45,
-        98.07
-      ],
-      "scale_id": "SCALE_DOOR_04",
-      "scale_status": "OK",
+      "weights_g": [],
+      "scale_id": "NONE",
+      "scale_status": "NOT_WEIGHED",
       "seal_qr": "BOX-66095E",
       "serial": "SN66095E",
       "imei": null,
@@ -240,28 +222,28 @@
         {
           "side": "TOP",
           "path": "images/CP4_TOP.jpg",
-          "sha256": "55334cf7fc6f6b3e70e7bed5ec82e8eeca5714d5449a41dd7d22c6ce38334122",
+          "sha256": "9925c26c18e3f9a75b25ff7a48823b3ca1d04be0bcddaccff37b2aef9bd48085",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP4_LABEL.jpg",
-          "sha256": "eba43d223442db26ca90fd5de20d521fb15b2496a2cec8a0963e4983c76769f2",
+          "sha256": "e1b4d6785f68392388069d29e526d7d107803531cefc6576a0edfe779418b85d",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP4_SEAL.jpg",
-          "sha256": "e69fe44ad71e21d4ad8ef44cc8c81c7eeb4f6963c1d8212fc7d5c092bfd2cda4",
+          "sha256": "34ee678b8573aa3ef633ade1cd84f07a6b67f242d0a568c53a42afe823f874d7",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "",
-      "prev_record_hash": "3b048ee594c1c72e90db50edc5efbdf400fa2573a528b4b49de5fe87bd911a24",
-      "record_hash": "24f59dec0b57f62b319293457a24bdce577eed8202e4a37fa49a84a7ac734f1f"
+      "prev_record_hash": "a5a6de83780555587e8bda8c231e991ec128ae0ac3956b7c00ceba57a2f59127",
+      "record_hash": "b49c7409ffac32e9defaa87c538be8fcbe3f0c5c78c63a488888d732fda47602"
     },
     {
       "journey_code": "DEMO-EARBUD-0006",
@@ -271,9 +253,9 @@
       "device_id": "DEMO_PHONE_5",
       "operator_id": "OP_DEMO_5",
       "weights_g": [
-        98.51,
-        97.69,
-        98.21
+        97.75,
+        98.17,
+        98.17
       ],
       "scale_id": "SCALE_RET_05",
       "scale_status": "OK",
@@ -305,28 +287,28 @@
         {
           "side": "TOP",
           "path": "images/CP5_TOP.jpg",
-          "sha256": "951775d6c409021f02b2861cb08ca7c57bdc7450acc3f3cf745af1d5fd39531e",
+          "sha256": "8ea2cec3e341ec60d1233680f20fdacbb55d6682c573e22c77bd7844562bc98c",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP5_LABEL.jpg",
-          "sha256": "1470559c064f945ab4437e4ece45fe8b1a5139836ede8f70ad36c3cb7b934be4",
+          "sha256": "0a7f7f95503e16043c7cf4337726c682a986c17e475e6ddd124ad84a81fc185a",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP5_SEAL.jpg",
-          "sha256": "5fc9bbe0c83d29257ada8239f048f6496f62089c567311be9e8b666d383f7443",
+          "sha256": "fc1fb96603cc6485dfceb002a302678c503b9145579715c2f75a33c8da16ed58",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "",
-      "prev_record_hash": "24f59dec0b57f62b319293457a24bdce577eed8202e4a37fa49a84a7ac734f1f",
-      "record_hash": "ef2a3b4444e260460f017b313595e52b7c8327345aa5cc2a1c97b6da00df668d"
+      "prev_record_hash": "b49c7409ffac32e9defaa87c538be8fcbe3f0c5c78c63a488888d732fda47602",
+      "record_hash": "d5be8a51c04efdd6e0958183d7d991801e1805303d4712e26f3d7f672a74d022"
     }
   ]
 }

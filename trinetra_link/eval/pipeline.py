@@ -10,10 +10,10 @@ from trinetra_link.quality.gate import QualityGate
 from trinetra_link.quality.provenance import glare_reported, identifiers_independent_of_photos
 from trinetra_link.reconcile.identity import reconcile_identity
 from trinetra_link.reconcile.seals import determine_breach_depth, reconcile_seal_layers
-from trinetra_link.reconcile.visual import reconcile_visual
+from trinetra_link.reconcile.visual import reconcile_visual, visual_baseline
 from trinetra_link.reconcile.weight import reconcile_weights
 from trinetra_link.schema.models import Attribution, Journey, QualityReport
-from trinetra_link.topology import ALL_CPS, K, LATER_CPS, STAGE_LABELS
+from trinetra_link.topology import ALL_CPS, HUB_CPS, K, LATER_CPS, STAGE_LABELS
 
 
 def canonicalize_label(label: str) -> str:
@@ -137,7 +137,7 @@ def predict_trinetra_link(
         tare_delta = sum(
             cp.tare_delta_g
             for cp in journey.checkpoints
-            if cp.cp_index <= k and cp.permitted_packaging_change
+            if cp.cp_index <= k and cp.permitted_packaging_change and cp.cp_index in HUB_CPS  # only a hub may log added packaging
         )
         if fixed_weight_threshold is not None:
             w1 = float(np.mean(cp1.weights_g)) if cp1.weights_g else 0.0
@@ -168,8 +168,13 @@ def predict_trinetra_link(
             visual_anom = False
             visual_scores = {}
         else:
+            def _photos_usable(j: int) -> bool:
+                rj = q_reports.get(j)
+                qj = rj.feature_scores.get("q_photo", rj.feature_scores.get("q_image", 1.0)) if rj else 0.0
+                return qj >= theta and not glare_reported(cps[j])
+
             visual_anom, visual_scores = reconcile_visual(
-                obs_baseline=cp1,
+                obs_baseline=visual_baseline(cps, k, usable=_photos_usable),
                 obs_current=cp_k,
                 visual_threshold=visual_threshold,
                 method=visual_method,

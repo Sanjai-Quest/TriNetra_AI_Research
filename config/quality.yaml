@@ -10,7 +10,8 @@ image:
   min_height: 480
 
 scale:
-  min_readings: 3
+  min_readings: 3        # typed off the display (MANUAL): three repeated weighings
+  min_readings_auto: 1   # automatic scale feed (OK / SETTLED): one settled reading
   min_weight_g: 1.0
   max_spread_g: 2.0
   allowed_statuses:

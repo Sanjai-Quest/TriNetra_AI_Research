@@ -133,21 +133,32 @@ def evaluate_scale_readings(
     max_spread_g: Optional[float] = None,
     scale_sigma: Optional[float] = None,
     allowed_statuses: Optional[List[str]] = None,
+    min_readings_auto: int = 1,
 ) -> Tuple[float, List[str]]:
-    """Evaluate repeated scale reading spread, status, and validity using 4*sigma stability rule."""
+    """Evaluate scale readings: status, count, floor, and the 4*sigma spread rule.
+
+    An automatic scale (status OK or SETTLED, e.g. the dimension-weight scanner on a hub's sorting line)
+    reports one settled reading, so ``min_readings_auto`` applies. A reading typed off a display
+    (status MANUAL) needs ``min_readings`` repeated weighings. A checkpoint with no scale (NOT_WEIGHED,
+    the doorstep) has no weight evidence and nothing to flag.
+    """
     reasons: List[str] = []
     if allowed_statuses is None:
         allowed_statuses = ["OK", "MANUAL", "SETTLED"]
 
-    # Status check
     status_upper = scale_status.upper().strip()
+    if status_upper == "NOT_WEIGHED" and not weights_g:
+        return 0.0, reasons
+
+    # Status check
     if status_upper not in allowed_statuses:
         reasons.append(f"Scale status '{scale_status}' is unpermitted/unsettled")
         return 0.0, reasons
 
     # Reading count check
-    if len(weights_g) < min_readings:
-        reasons.append(f"Expected >= {min_readings} repeated weighings, got {len(weights_g)}")
+    need = min_readings_auto if status_upper in ("OK", "SETTLED") else min_readings
+    if len(weights_g) < need:
+        reasons.append(f"Expected >= {need} repeated weighings, got {len(weights_g)}")
         return 0.0, reasons
 
     # Zero or negative reading check

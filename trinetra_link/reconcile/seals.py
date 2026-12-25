@@ -4,10 +4,10 @@ import re
 from typing import Dict, Optional, Sequence
 
 from trinetra_link.schema.models import CheckpointObservation
-from trinetra_link.topology import PICKUP_CP
+from trinetra_link.topology import HUB_CPS, PICKUP_CP
 
 
-_FLYER_NOTE = re.compile(r"flyer replaced.*?new seal\s+([A-Za-z0-9_\-]+)", re.IGNORECASE)
+_FLYER_NOTE = re.compile(r"(?:flyer|seal) replaced.*?new seal\s+([A-Za-z0-9_\-]+)", re.IGNORECASE)
 
 
 def _layer(cp: Optional[CheckpointObservation], layer: str):
@@ -17,7 +17,13 @@ def _layer(cp: Optional[CheckpointObservation], layer: str):
 
 
 def _logged_flyer_replacement(cp: CheckpointObservation) -> Optional[str]:
-    """New forward-flyer seal ID if this checkpoint logged a permitted flyer replacement and reads that ID."""
+    """New forward seal ID if this checkpoint logged a permitted seal replacement and reads that ID.
+
+    Only a hub may log one (CP2 in practice). A replacement logged at the doorstep would let the delivery
+    agent, the person the next comparison checks, excuse a seal he broke himself, so it is ignored there.
+    """
+    if cp.cp_index not in HUB_CPS:
+        return None
     m = _FLYER_NOTE.search(cp.carrier_log or "")
     obs = _layer(cp, "L1_FWD")
     if m and obs and obs.seal_id_read and obs.seal_id_read.strip() == m.group(1).strip():

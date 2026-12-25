@@ -73,11 +73,16 @@ def test_scale_reading_min_weight_floor():
 def test_scale_reading_insufficient_repeats():
     score, reasons = evaluate_scale_readings(
         weights_g=[500.0],
-        scale_status="OK",
+        scale_status="MANUAL",
         min_readings=3,
     )
     assert score == 0.0
     assert any("Expected >=" in r for r in reasons)
+
+
+def test_automatic_scale_needs_one_reading_and_doorstep_is_not_weighed():
+    assert evaluate_scale_readings(weights_g=[500.0], scale_status="OK", min_readings=3)[0] == 1.0
+    assert evaluate_scale_readings(weights_g=[], scale_status="NOT_WEIGHED") == (0.0, [])
 
 
 def test_temporal_evaluation_inverted_timestamp():

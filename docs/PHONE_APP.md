@@ -48,7 +48,7 @@ python -m trinetra_link.cli serve
 ```
 
 Each command prints the worker's token once; only its hash is stored. In the app, the worker enters the token and
-sees only their checkpoints (a delivery agent sees CP3 Delivery and CP4 Return pickup). Photos taken away from the
+sees only their checkpoints (a delivery agent sees CP3 Delivery, a pickup agent CP4 Return pickup). Photos taken away from the
 hub site or the delivery address are flagged in the record. To set a delivery address, create the journey with
 metadata `{"delivery_lat": ..., "delivery_lon": ...}`.
 
@@ -60,25 +60,50 @@ metadata `{"delivery_lat": ..., "delivery_lon": ...}`.
 | pickup_agent | CP4 Return pickup |
 | return_hub_staff | CP5 Return hub |
 
-## 5. Scanning
+## 5. What each checkpoint records
 
-Every ID field (journey code, box seal QR, serial, IMEI and the four layered seals) has a **Scan** button. It uses the
-barcode reader built into Chrome on Android (QR, Code 128, Code 39, EAN-13, Data Matrix). A scanned value sets "How
-were seal, serial and IMEI obtained?" to *Scanned*, and scanning the box seal QR also fills the box sticker field.
+The app shows only what the person at that checkpoint can actually see or do (protocol v3.1, `CAPTURE_PLAN` in
+`trinetra_link/topology.py`; the page reads it from `GET /capture-plan`).
+
+| Checkpoint | Weight | Courier seal | Box sticker | Item tag, serial |
+|---|---|---|---|---|
+| CP1 Origin hub (packing) | hub scale | applied here | yes | yes (box is open) |
+| CP2 Warehouse | hub scale | yes | yes | no (box closed) |
+| CP3 Delivery to customer | no scale at the door | yes | yes | only for open-box delivery |
+| CP4 Return pickup | no scale at the door | return seal applied here | yes | yes (return check) |
+| CP5 Return hub | hub scale | return seal | yes | yes (inspection) |
+
+Hubs weigh every parcel on the sorting line, so an automatic scale gives one settled reading. A reading typed off a
+display needs three. Only CP2 (a hub) can log a replaced courier seal or added packaging; the doorstep cannot,
+because the delivery agent would be excusing a change in his own stage.
+
+## 6. Scanning and the photo check
+
+Every ID field has a **Scan** button (Chrome's built-in reader: QR, Code 128, Code 39, EAN-13, Data Matrix). The
+box sticker is also the box's ID (`seal_qr`), so there is one field for it. After upload, the server reads the QR
+codes in the photos itself and compares them with the IDs entered. If the photo shows a different seal from the one
+typed in, the record is flagged ("conflict") and the flag is sealed into the evidence chain. This matters at CP3,
+where the delivery agent records the checkpoint that closes his own stage.
+
+Take TOP (the lid with the courier seal), FRONT (the box sticker) and SEAL (seal close-up). TOP and SEAL change at
+the return pickup because the return seal goes on there, so CP5 compares those two faces with CP4, not CP1. FRONT is
+always compared with CP1.
+
 `docs/test_kit/TriNetra_Test_Kit.pdf` has QR labels and checkpoint-by-checkpoint entries for three dummy parcels
-(legitimate, delivery-agent swap, customer swap); regenerate it with `python docs/test_kit/make_kit.py` (needs
-`pip install qrcode`).
+(legitimate, delivery-agent theft, customer swap); regenerate it with `python docs/test_kit/make_kit.py` (needs
+`pip install qrcode`). `tests/test_test_kit_end_to_end.py` runs the same three parcels through the API and the console.
 
-## 6. Analyse
+## 7. Analyse
 
 ```powershell
-python -m trinetra_link.cli app               # console at http://127.0.0.1:8600
+python -m trinetra_link.cli app --captures-only   # console at http://127.0.0.1:8600, your captures only
 ```
 
-The journey appears under "Your captures". Press Analyze.
+New checkpoints appear on their own (the list refreshes every 5 s). Press Analyze.
 
 ## Limits
 
 - Uploads need the server; there is no offline upload queue yet.
-- Bluetooth scales cannot be read from the browser on most phones; weights are typed in. The old Android
-  prototype in `android/` has Bluetooth scale code but is not connected to TriNetra-Link.
+- Bluetooth scales cannot be read from the browser on most phones; hub weights are typed in.
+- At the door, photos are the main evidence besides the seal IDs. A blurred or dark doorstep photo makes that
+  checkpoint untrusted, and the system then abstains instead of guessing. Retake any photo the app flags.

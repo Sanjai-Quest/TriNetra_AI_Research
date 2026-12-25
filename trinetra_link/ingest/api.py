@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional
 
 import cv2
 import numpy as np
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Path as FPath, Response, UploadFile, status
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Path as FPath, Query, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -19,7 +19,7 @@ import io
 
 from trinetra_link import __version__
 from trinetra_link.config import ARTIFACTS_DIR
-from trinetra_link.topology import K, ROLES
+from trinetra_link.topology import CAPTURE_PLAN, CHECKPOINTS, K, NOT_WEIGHED, PICKUP_CP, ROLES, WEIGHED_CPS
 from trinetra_link.ingest.operators import Operator, authenticate, load_operators, location_check
 from trinetra_link.quality.gate import QualityGate
 from trinetra_link.quality.features import compute_image_quality_features, evaluate_scale_readings, resolution_score, score_photo
@@ -147,6 +147,58 @@ def who_am_i(identity: Any = Depends(verify_device_token)) -> Dict[str, Any]:
             "checkpoints": [{"k": k, "name": CHECKPOINTS[k], "role": ROLES[k], "allowed": True} for k in CHECKPOINTS]}
 
 
+@app.get("/capture-plan", tags=["Capture"])
+def capture_plan() -> Dict[str, Any]:
+    """What each checkpoint records (topology.CAPTURE_PLAN); the capture page shows only these fields."""
+    return {"checkpoints": [{"k": k, "name": CHECKPOINTS[k], "role": ROLES[k], "records": list(CAPTURE_PLAN[k])}
+                            for k in CHECKPOINTS]}
+
+
+def ids_in_photos(image_arrays: Dict[str, Any]) -> List[str]:
+    """QR payloads the server can read in the checkpoint's photos (seal close-up, top, front)."""
+    found: List[str] = []
+    det = cv2.QRCodeDetector()
+    for arr in image_arrays.values():
+        if arr is None:
+            continue
+        img = arr
+        h, w = img.shape[:2]
+        for scale in (1.0, 1600.0 / max(h, w)):
+            if scale > 1.0:
+                continue
+            test = img if scale == 1.0 else cv2.resize(img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
+            try:
+                ok, texts, _pts, _ = det.detectAndDecodeMulti(test)
+            except cv2.error:
+                ok, texts = False, []
+            if ok:
+                for t in texts:
+                    t = (t or "").strip()
+                    if t and t not in found:
+                        found.append(t)
+    return found
+
+
+def photo_id_check(entered: Dict[str, Optional[str]], seen: List[str], journey_code: str) -> Optional[str]:
+    """Compare the seal and sticker IDs the operator entered with the QR codes in the photos.
+
+    The operator recording a checkpoint may be the person under suspicion (a delivery agent closes the
+    last-mile stage), so an ID typed from memory must not stand unchecked when the photo shows another.
+    """
+    entered = {layer: v.strip() for layer, v in entered.items() if v and v.strip()}
+    if not entered:
+        return None
+    seen = [s for s in seen if s != journey_code.strip()]
+    if not seen:
+        return "unread"
+    missing = [f"{layer} {v}" for layer, v in entered.items() if v not in seen]
+    extra = [s for s in seen if s not in entered.values()]
+    if missing and extra:
+        return f"conflict: entered {', '.join(missing)}; photos show {', '.join(extra)}"
+    confirmed = [v for v in entered.values() if v in seen]
+    return "confirmed: " + ", ".join(confirmed) if confirmed else "unread"
+
+
 class ReadingsCheckRequest(BaseModel):
     weights_g: List[float] = []
     scale_status: str = "OK"
@@ -202,8 +254,8 @@ def check_readings_quality(
     sigma = sigma if sigma is not None else scale_cfg.get("sigma_g", 1.0)
     score, _reasons = evaluate_scale_readings(
         weights_g=payload.weights_g, scale_status=payload.scale_status,
-        min_readings=scale_cfg.get("min_readings", 3), min_weight_g=scale_cfg.get("min_weight_g", 1.0),
-        max_spread_g=scale_cfg.get("max_spread_g"), scale_sigma=sigma,
+        min_readings=scale_cfg.get("min_readings", 3), min_readings_auto=scale_cfg.get("min_readings_auto", 1),
+        min_weight_g=scale_cfg.get("min_weight_g", 1.0), max_spread_g=scale_cfg.get("max_spread_g"), scale_sigma=sigma,
         allowed_statuses=scale_cfg.get("allowed_statuses", ["OK", "MANUAL", "SETTLED"]),
     )
     issues: List[Dict[str, str]] = []
@@ -211,9 +263,11 @@ def check_readings_quality(
     if not status_ok:
         issues.append({"code": "status", "message": f"Scale status is {payload.scale_status}",
                        "fix": "This checkpoint's weight will not be used. If the scale works, set it to OK and weigh again."})
-    elif len(payload.weights_g) < scale_cfg.get("min_readings", 3):
+    elif payload.scale_status.upper() == "MANUAL" and len(payload.weights_g) < scale_cfg.get("min_readings", 3):
         issues.append({"code": "count", "message": "Fewer than three readings",
                        "fix": "Lift the parcel off and weigh it again until you have three readings."})
+    elif not payload.weights_g:
+        issues.append({"code": "count", "message": "No reading", "fix": "Weigh the parcel and enter the reading."})
     elif payload.weights_g and min(payload.weights_g) < scale_cfg.get("min_weight_g", 1.0):
         issues.append({"code": "zero", "message": "A reading is zero or almost zero", "fix": "Check the scale is tared and weigh again."})
     elif score < 1.0:
@@ -384,12 +438,19 @@ async def ingest_checkpoint(
 
     # Build CheckpointObservation
     weights_g = meta_dict.get("weights_g", [])
-    scale_failed = str(meta_dict.get("scale_status", "OK")).upper() in ("ERROR", "UNSTABLE")
+    scale_status = str(meta_dict.get("scale_status", "OK")).upper()
+    if k not in WEIGHED_CPS and not weights_g:
+        scale_status = NOT_WEIGHED  # the doorstep: no scale
+    scale_failed = scale_status in ("ERROR", "UNSTABLE", NOT_WEIGHED)
     if not isinstance(weights_g, list) or (len(weights_g) < 1 and not scale_failed):
         raise HTTPException(
             status_code=400,
-            detail="weights_g must hold the readings taken (3 per the capture SOP); it may be empty only when the scale reported ERROR or UNSTABLE",
+            detail="weights_g must hold the scale readings at a hub checkpoint (CP1, CP2, CP5); it may be empty only "
+                   "when the scale reported ERROR or UNSTABLE",
         )
+    entered_ids = {s.get("layer"): s.get("seal_id_read") for s in (meta_dict.get("seals") or [])
+                   if s.get("layer") in ("L1_FWD", "L1_RET", "L2_BOX")}
+    id_check = photo_id_check(entered_ids, ids_in_photos(image_arrays), code)
 
     ts_str = meta_dict.get("ts_utc")
     ts_utc = datetime.fromisoformat(ts_str.replace("Z", "+00:00")) if ts_str else datetime.now(timezone.utc)
@@ -404,8 +465,9 @@ async def ingest_checkpoint(
         location_check=(location_check(operator, k, journey.metadata or {}, [(im.lat, im.lon) for im in image_refs])
                         if operator else None),
         weights_g=[float(w) for w in weights_g],
-        scale_id=meta_dict.get("scale_id", "SCALE-MANUAL"),
-        scale_status=meta_dict.get("scale_status", "OK"),
+        scale_id=meta_dict.get("scale_id") or ("NONE" if scale_status == NOT_WEIGHED else "SCALE-MANUAL"),
+        scale_status=scale_status,
+        photo_id_check=id_check,
         calibration_date=meta_dict.get("calibration_date"),
         images=image_refs,
         seal_qr=meta_dict.get("seal_qr"),
@@ -425,6 +487,9 @@ async def ingest_checkpoint(
     earlier = {im.sha256: f"CP{c.cp_index} {im.side.upper()}" for c in existing_cps.values() for im in c.images}
     reused_photo_warnings = [f"{im.side.upper()} is the same photo file as {earlier[im.sha256]}; take a new photo at this checkpoint."
                              for im in obs.images if im.sha256 in earlier]
+    if obs.photo_id_check and obs.photo_id_check.startswith("conflict"):
+        reused_photo_warnings.append("The seal IDs entered do not match the QR codes in the photos ("
+                                     + obs.photo_id_check.split(": ", 1)[1] + "); the record is flagged.")
     if obs.location_check and obs.location_check.startswith("outside"):
         reused_photo_warnings.append(f"Photos were taken {obs.location_check.split(':')[1]} from this checkpoint's site; the record is flagged.")
 
@@ -451,7 +516,9 @@ async def ingest_checkpoint(
     # Multimodal reconciliation vs CP1 (if k > 1)
     reconcile_res = None
     if k > 1 and 1 in existing_cps:
-        cp1 = existing_cps[1]
+        from trinetra_link.reconcile.visual import visual_baseline
+
+        cp1 = visual_baseline({**existing_cps, k: obs}, k)  # CP1, with seal faces from the checkpoint that last sealed
         reconcile_res = fuse_checkpoint_observations(
             obs_baseline=cp1,
             obs_current=obs,
@@ -483,12 +550,20 @@ async def ingest_checkpoint(
 def get_reference_photo(
     code: str = FPath(..., description="Journey code"),
     side: str = FPath(..., description="Photo side, e.g. front, top, back, seal"),
+    cp: int = Query(0, description="Checkpoint being recorded; after the return pickup the seal faces use CP4"),
     store: Store = Depends(get_store),
     _token: str = Depends(verify_device_token),
 ) -> Response:
-    """CP1 photo of one side, used as a framing guide so later checkpoints photograph the box the same way."""
-    cps = {cp.cp_index: cp for cp in store.list_checkpoints(code.strip())}
-    cp1 = cps.get(1)
+    """Reference photo of one side, used as a framing guide so later checkpoints photograph the box the same way.
+
+    CP1 for every face, except the faces that show the courier seal after the return pickup: those use CP4,
+    where the return seal went on.
+    """
+    from trinetra_link.reconcile.visual import SEAL_FACES
+
+    cps = {c.cp_index: c for c in store.list_checkpoints(code.strip())}
+    ref_k = PICKUP_CP if cp > PICKUP_CP and side.lower() in SEAL_FACES and PICKUP_CP in cps else 1
+    cp1 = cps.get(ref_k)
     if cp1 is None:
         raise HTTPException(status_code=404, detail="CP1 has not been recorded for this journey yet")
     im = next((i for i in cp1.images if i.side.lower() == side.lower()), None)

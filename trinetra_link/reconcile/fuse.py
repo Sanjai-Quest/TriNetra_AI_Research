@@ -93,7 +93,7 @@ def fuse_checkpoint_observations(
     return ReconcileResult(
         journey_code=obs_current.journey_code,
         cp_index=obs_current.cp_index,
-        weight_anomaly=weight_anom,
+        weight_anomaly=weight_anom is True,  # UNKNOWN (no weight here, e.g. the doorstep) is not an anomaly
         weight_delta_g=delta_w,
         identity_anomaly=id_anom,
         identity_mismatches=mismatches,

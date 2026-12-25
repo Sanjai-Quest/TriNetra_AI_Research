@@ -28,7 +28,7 @@ from trinetra_link.eval.pipeline import canonicalize_label, predict_trinetra_lin
 from trinetra_link.schema.models import CheckpointObservation, ImageRef, Journey
 from trinetra_link.staging.determinability import derive_ground_truth, get_determinability_rule_hash
 from trinetra_link.staging.log import load_staging_log
-from trinetra_link.topology import ALL_CPS, CUSTOMER_LABEL, DOORSTEP_CPS
+from trinetra_link.topology import ALL_CPS, CUSTOMER_LABEL
 
 
 def generate_benchmark_journey_from_staging(
@@ -318,19 +318,10 @@ def evaluate_e1(
 
         loaded_journey = loaded_by_code[code]
 
-        # Apply field mask: no weights at the doorstep checkpoints; photos, seals and notes kept
+        # Field mask: keep only what each checkpoint can observe (topology.CAPTURE_PLAN)
         if mask == "field":
-            masked_cps = []
-            for cp in loaded_journey.checkpoints:
-                cp_copy = cp.model_copy(deep=True)
-                if cp_copy.cp_index in DOORSTEP_CPS:
-                    cp_copy.weights_g = []
-                masked_cps.append(cp_copy)
-            loaded_journey = Journey(
-                journey_code=loaded_journey.journey_code,
-                checkpoints=masked_cps,
-                metadata=dict(loaded_journey.metadata) if loaded_journey.metadata else {},
-            )
+            from trinetra_link.sim.study import field_mask
+            loaded_journey = field_mask(loaded_journey)
 
         test_journeys.append(loaded_journey)
 

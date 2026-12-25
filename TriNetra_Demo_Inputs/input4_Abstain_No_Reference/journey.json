@@ -6,7 +6,7 @@
     {
       "journey_code": "DEMO-SHOES-0004",
       "cp_index": 1,
-      "checkpoint_name": "CP1 Origin hub (seller dispatch)",
+      "checkpoint_name": "CP1 Origin hub (packing)",
       "ts_utc": "2026-11-10T10:00:00+00:00",
       "device_id": "DEMO_PHONE_1",
       "operator_id": "OP_DEMO_1",
@@ -79,7 +79,7 @@
       "scale_id": "SCALE_WH_02",
       "scale_status": "OK",
       "seal_qr": "BOX-843B47",
-      "serial": "SN843B47",
+      "serial": null,
       "imei": null,
       "identifier_source": "scanned",
       "glare_reported": false,
@@ -94,11 +94,6 @@
         {
           "layer": "L2_BOX",
           "seal_id_read": "BOX-843B47",
-          "state": "INTACT"
-        },
-        {
-          "layer": "L3_ITEM",
-          "seal_id_read": "TAG-843B47",
           "state": "INTACT"
         }
       ],
@@ -127,7 +122,7 @@
       ],
       "operator_note": "",
       "prev_record_hash": "fe94c0a557ec28281ef97abe80377cffa11574bb3e8be97296463dfafc4f7d9a",
-      "record_hash": "4f3160babc6f46cf46eb4b514bc65d1c9048a3d8f15e1258eeb8726e1ec13c93"
+      "record_hash": "834288650ce5b6174288f23c662489e9802ca7b69cf44ee7eddb3f4aabd9ce07"
     },
     {
       "journey_code": "DEMO-SHOES-0004",
@@ -136,15 +131,11 @@
       "ts_utc": "2026-11-12T12:00:00+00:00",
       "device_id": "DEMO_PHONE_3",
       "operator_id": "OP_DEMO_3",
-      "weights_g": [
-        974.58,
-        975.32,
-        974.79
-      ],
-      "scale_id": "SCALE_DOOR_03",
-      "scale_status": "OK",
+      "weights_g": [],
+      "scale_id": "NONE",
+      "scale_status": "NOT_WEIGHED",
       "seal_qr": "BOX-843B47",
-      "serial": "SN843B47",
+      "serial": null,
       "imei": null,
       "identifier_source": "scanned",
       "glare_reported": false,
@@ -160,39 +151,34 @@
           "layer": "L2_BOX",
           "seal_id_read": "BOX-843B47",
           "state": "INTACT"
-        },
-        {
-          "layer": "L3_ITEM",
-          "seal_id_read": "TAG-843B47",
-          "state": "INTACT"
         }
       ],
       "images": [
         {
           "side": "TOP",
           "path": "images/CP3_TOP.jpg",
-          "sha256": "c517406c65a5bfc3d18e6581a6aa4bad140cf567ca249ae306c42c713e936363",
+          "sha256": "377f25d07b3e216bdb404d4eee92c2577b0c89a983c28ce9f02a69cf3e6c0c77",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP3_LABEL.jpg",
-          "sha256": "bfc6691cf49e2e7fb5ef097959cbe157b674ef92e29d820a7934f70887d44436",
+          "sha256": "6d9d3f0e9cf0a91e0241e9ec40d8890ab295b03108741005dc998db501510714",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP3_SEAL.jpg",
-          "sha256": "749b61b8ef81ad924ac4ed11f724f7aa10febe776ec05f3ceefd834e65e3986f",
+          "sha256": "af3b6c1055550527064196bb15eab7f3dc7c57e11615ac9a70783afe8aca2c07",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "",
-      "prev_record_hash": "4f3160babc6f46cf46eb4b514bc65d1c9048a3d8f15e1258eeb8726e1ec13c93",
-      "record_hash": "039fb92498a8cd39384b5130faadb176254d37e37897ef6c744f08f9723afa68"
+      "prev_record_hash": "834288650ce5b6174288f23c662489e9802ca7b69cf44ee7eddb3f4aabd9ce07",
+      "record_hash": "124f1690d4c43b306437303f2e9027be4719f92ebe59efd6c53696889222ddd9"
     },
     {
       "journey_code": "DEMO-SHOES-0004",
@@ -201,13 +187,9 @@
       "ts_utc": "2026-11-19T13:00:00+00:00",
       "device_id": "DEMO_PHONE_4",
       "operator_id": "OP_DEMO_4",
-      "weights_g": [
-        973.39,
-        975.2,
-        976.05
-      ],
-      "scale_id": "SCALE_DOOR_04",
-      "scale_status": "OK",
+      "weights_g": [],
+      "scale_id": "NONE",
+      "scale_status": "NOT_WEIGHED",
       "seal_qr": "BOX-843B47",
       "serial": "SN843B47",
       "imei": null,
@@ -236,28 +218,28 @@
         {
           "side": "TOP",
           "path": "images/CP4_TOP.jpg",
-          "sha256": "3a963da5d51972a270571d8b01fc12d61b164f2d26b4f35faa70a0a57eb55341",
+          "sha256": "217b68871dfbfbab9d0fb5b32e362d8d71d3bc2bbc9d5479c61ffb7ea9f00d7f",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP4_LABEL.jpg",
-          "sha256": "84c03e72f03b33f8ff0f0af0e8cdf6b51c4b019328d919c20ce86429d5682ac6",
+          "sha256": "57459f962b4e85e3a1fcd3a52ebfe4e38c2ce2f6869c7a3812ce5d79a4847b58",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP4_SEAL.jpg",
-          "sha256": "65cdb41df994e7cf5affaa63d12fd5af0ddabb87df065ff8f695d7e58e8c0ebd",
+          "sha256": "a5f159c6070d4e5288474e2475d40b9f72496480d1f10911038125a02229e5b2",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "",
-      "prev_record_hash": "039fb92498a8cd39384b5130faadb176254d37e37897ef6c744f08f9723afa68",
-      "record_hash": "8d45d1b7c49b3c888d90d5d24985b03886ac3290f3139a99e0b57ee319380198"
+      "prev_record_hash": "124f1690d4c43b306437303f2e9027be4719f92ebe59efd6c53696889222ddd9",
+      "record_hash": "a7db2a3678ddb500fe1e10434eb1006a592e1e490728a76b30c94faf2de5bc84"
     },
     {
       "journey_code": "DEMO-SHOES-0004",
@@ -267,9 +249,9 @@
       "device_id": "DEMO_PHONE_5",
       "operator_id": "OP_DEMO_5",
       "weights_g": [
-        655.47,
-        655.05,
-        655.0
+        656.03,
+        655.31,
+        655.05
       ],
       "scale_id": "SCALE_RET_05",
       "scale_status": "OK",
@@ -301,28 +283,28 @@
         {
           "side": "TOP",
           "path": "images/CP5_TOP.jpg",
-          "sha256": "3b3b0f093a03b20806e0fdeb718a37523dece1ab061398285c50202f829ac8ff",
+          "sha256": "7401486c749708ac7a553b3e31a712ddf114e71fe04596185819a9bc6a699984",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP5_LABEL.jpg",
-          "sha256": "7a5def5e4976b9769c3fba12fa8182400af7d407cdc05bc45f2942b8da80ae28",
+          "sha256": "e375948e1b028cc5fc43bff49dab3d90e95ef63538aab268d6c9154f518f4376",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP5_SEAL.jpg",
-          "sha256": "bbda634eb628bd4fd74c50fddb55552d03dcef2d4b18dc02f7078ee921e62ca9",
+          "sha256": "78d60b9fc471c99d991671fc25be415081ec08bfaf33cf5f20dad2682536a4c4",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "One shoe missing (320 g lighter)",
-      "prev_record_hash": "8d45d1b7c49b3c888d90d5d24985b03886ac3290f3139a99e0b57ee319380198",
-      "record_hash": "25954d5b3c9d6f32c3ba6da08e9f4770d5ca6acdb9e10efed357089b1526d27a"
+      "prev_record_hash": "a7db2a3678ddb500fe1e10434eb1006a592e1e490728a76b30c94faf2de5bc84",
+      "record_hash": "fc8aab1004844249f813c13018dfebef5a2014fa4605f6544cb9abb4338c2ce5"
     }
   ]
 }

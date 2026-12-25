@@ -10,11 +10,11 @@ Wireless headphones (250 g + 75 g packaging). The box gets a crushed corner, but
 ## What was recorded
 | Checkpoint | Weight readings (g) | Note |
 |---|---|---|
-| CP1 Origin hub (seller dispatch) | 325.51, 324.50, 325.17 | - |
+| CP1 Origin hub (packing) | 325.51, 324.50, 325.17 | - |
 | CP2 Warehouse (carrier sorting hub) | 325.22, 324.91, 324.67 | - |
-| CP3 Delivery to customer | 324.30, 324.45, 325.01 | - |
-| CP4 Return pickup from customer | 324.99, 324.99, 325.24 | Strong glare over the box top (reported) |
-| CP5 Return hub | 324.87, 325.83, 325.62 | Strong glare over the box top (reported) |
+| CP3 Delivery to customer | scale ERROR | - |
+| CP4 Return pickup from customer | scale ERROR | Strong glare over the box top (reported) |
+| CP5 Return hub | 324.93, 323.92, 324.64 | Strong glare over the box top (reported) |
 
 ## Run it
 From the TriNetraAI project folder (virtual environment active):

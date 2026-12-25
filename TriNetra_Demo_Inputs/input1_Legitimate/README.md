@@ -10,11 +10,11 @@ A customer orders a cotton dress (380 g + 75 g packaging), it does not fit, and 
 ## What was recorded
 | Checkpoint | Weight readings (g) | Note |
 |---|---|---|
-| CP1 Origin hub (seller dispatch) | 454.68, 454.19, 455.24 | - |
+| CP1 Origin hub (packing) | 454.68, 454.19, 455.24 | - |
 | CP2 Warehouse (carrier sorting hub) | 454.85, 454.18, 454.79 | - |
-| CP3 Delivery to customer | 453.55, 454.09, 456.24 | - |
-| CP4 Return pickup from customer | 455.74, 455.25, 454.24 | - |
-| CP5 Return hub | 454.36, 455.71, 454.22 | - |
+| CP3 Delivery to customer | scale ERROR | - |
+| CP4 Return pickup from customer | scale ERROR | - |
+| CP5 Return hub | 454.93, 455.65, 455.04 | - |
 
 ## Run it
 From the TriNetraAI project folder (virtual environment active):

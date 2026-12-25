@@ -410,7 +410,7 @@ function drawStations() {
         <span class="st" aria-hidden="true">${icon(STATE_ICON[stationState(c)] || "i-q")}</span>
       </button>
       <div class="place">${esc(c.place)}</div>
-      <div class="wt">${c.median != null ? g(c.median) : (c.scale_status === "ERROR" ? "Scale error" : "No weight")}</div>
+      <div class="wt">${c.median != null ? g(c.median) : (c.scale_status === "ERROR" ? "Scale error" : c.scale_status === "NOT_WEIGHED" ? "Not weighed (door)" : "No weight")}</div>
       <div class="trust">${revealed ? trustText(c) : ""}</div>
     </li>`).join("");
   document.querySelectorAll(".station .node").forEach((n) => n.addEventListener("click", () => select(+n.closest(".station").dataset.k)));
@@ -502,7 +502,7 @@ function drawChart() {
       ${pts.map((c) => `<circle class="pt" cx="${x(c.k)}" cy="${y(c.median)}" r="6" fill="${color(c)}"/>`).join("")}
       ${gaps.map((c) => `<line class="axis" x1="${x(c.k)}" x2="${x(c.k)}" y1="${T}" y2="${H - B}" stroke-dasharray="3 4"/><text x="${x(c.k)}" y="${H - B - 6}" text-anchor="middle">no reading</text>`).join("")}
     </svg>
-    <figcaption>${bound ? `Shaded band: CP1 weight ± ${bmin.toFixed(1) === bound.toFixed(1) ? bound.toFixed(1) : bmin.toFixed(1) + " to " + bound.toFixed(1)} g, the change the scales can't tell from noise${bmin.toFixed(1) === bound.toFixed(1) ? "" : " (the limit depends on which scale weighed the parcel)"}. Grams, median of three readings.` : "Grams, median of three readings."}</figcaption>`;
+    <figcaption>${bound ? `Shaded band: CP1 weight ± ${bmin.toFixed(1) === bound.toFixed(1) ? bound.toFixed(1) : bmin.toFixed(1) + " to " + bound.toFixed(1)} g, the change the scales can't tell from noise${bmin.toFixed(1) === bound.toFixed(1) ? "" : " (the limit depends on which scale weighed the parcel)"}. Grams, median of the readings. The doorstep checkpoints (CP3, CP4) are not weighed.` : "Grams, median of the readings. The doorstep checkpoints (CP3, CP4) are not weighed."}</figcaption>`;
 }
 
 function drawTabs() {
@@ -528,24 +528,27 @@ function drawPanel() {
     const chg = revealed && p.change != null ? `<span class="chg ${p.change > data.settings.gamma ? "hi" : "lo"}">change ${p.change.toFixed(3)}</span>` : "";
     const where = (ph) => `<span class="where">${esc(ph.time_text)}; ${esc(ph.place_text)}${ph.lat != null ? ` <a href="https://www.openstreetmap.org/?mlat=${ph.lat}&mlon=${ph.lon}#map=18/${ph.lat}/${ph.lon}" target="_blank" rel="noopener">Open map</a>` : ""}</span>`;
     const shot = (url, cap, extra, ph) => `<figure class="shot"><button type="button" data-src="${esc(url)}" data-cap="${esc(cap)}" aria-label="Enlarge ${esc(cap)}"><img src="${esc(url)}" alt="${esc(cap)}" loading="lazy"></button><figcaption><span>${esc(cap)}</span>${extra || ""}${ph ? where(ph) : ""}</figcaption></figure>`;
-    const ref = p.ref_url ? (data.checkpoints[0].photos.find((x) => x.side === p.side) || null) : null;
+    const refCp = data.checkpoints.find((x) => x.k === p.ref_cp);
+    const ref = p.ref_url && refCp ? (refCp.photos.find((x) => x.side === p.side) || null) : null;
     return p.ref_url
-      ? `<div class="face">${shot(p.ref_stamped_url, `${p.side} at CP1`, "", ref)}${shot(p.stamped_url, `${p.side} at CP${c.k}`, chg, p)}</div>`
+      ? `<div class="face">${shot(p.ref_stamped_url, `${p.side} at CP${p.ref_cp}`, "", ref)}${shot(p.stamped_url, `${p.side} at CP${c.k}`, chg, p)}</div>`
       : `<div class="face single">${shot(p.stamped_url, `${p.side} at CP${c.k}`, "", p)}</div>`;
   }).join("") || `<p class="wait">No photos were recorded at this checkpoint.</p>`;
-  const ev = revealed && c.k > 1 ? `<div><h3>Compared with CP1</h3><ul class="ev">
+  const ev = revealed && c.k > 1 ? `<div><h3>Compared with the reference</h3><ul class="ev">
       ${["weight", "seal", "photo"].map((m) => `<li><span class="lbl">${{ weight: "Weight", seal: "Seals & IDs", photo: "Photos" }[m]}</span><span class="val ${c.evidence[m] || "UNK"}">${EV_TEXT[c.evidence[m] || "UNK"]}</span></li>`).join("")}
     </ul>${c.weight_test ? `<p class="wait" style="margin:8px 0 0">Weight differs from CP1 by ${c.weight_test.delta_g.toFixed(1)} g; the limit is ${c.weight_test.bound_g.toFixed(1)} g.</p>` : ""}</div>` : "";
-  const seals = c.seals.length ? c.seals.map((s) => `<dt>${esc({ L1_FWD: "Outer flyer", L1_RET: "Return flyer", L2_BOX: "Box sticker", L3_ITEM: "Item tag" }[s.layer] || s.layer)}</dt><dd>${esc(s.seal_id_read || "unreadable")}, ${esc(s.state.toLowerCase())}</dd>`).join("") : "<dt>Seals</dt><dd>none recorded</dd>";
+  const seals = c.seals.length ? c.seals.map((s) => `<dt>${esc({ L1_FWD: "Courier seal", L1_RET: "Return seal", L2_BOX: "Box sticker", L3_ITEM: "Item tag" }[s.layer] || s.layer)}</dt><dd>${esc(s.seal_id_read || "unreadable")}, ${esc(s.state.toLowerCase())}</dd>`).join("") : "<dt>Seals</dt><dd>none recorded</dd>";
   const notes = c.quality_notes.length ? `<div><h3>Quality notes</h3><ul class="notes">${c.quality_notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : "";
   $("#panel").innerHTML = `
     <div class="faces">${faces}</div>
     <aside class="side">
       ${ev}
       <div><h3>Readings</h3><dl class="kv">
-        <dt>Weights</dt><dd>${c.weights.length ? c.weights.map((w) => w.toFixed(2)).join(", ") + " g" : "none (scale " + esc(c.scale_status) + ")"}</dd>
-        <dt>Scale</dt><dd>${esc(c.scale_id)}, ${esc(c.scale_status)}</dd>
-        <dt>Serial</dt><dd>${esc(c.serial || "—")}</dd>
+        <dt>Weights</dt><dd>${c.weights.length ? c.weights.map((w) => w.toFixed(2)).join(", ") + " g" : c.scale_status === "NOT_WEIGHED" ? "not weighed (no scale at the door)" : "none (scale " + esc(c.scale_status) + ")"}</dd>
+        ${c.weights.length ? `<dt>Scale</dt><dd>${esc(c.scale_id)}, ${esc(c.scale_status)}</dd>` : ""}
+        <dt>Serial</dt><dd>${esc(c.serial || "not checked here (box closed)")}</dd>
+        ${c.photo_ids ? `<dt>IDs in photos</dt><dd>${esc(c.photo_ids)}</dd>` : ""}
+        ${c.location_check ? `<dt>Location</dt><dd>${esc(c.location_check)}</dd>` : ""}
         ${c.imei ? `<dt>IMEI</dt><dd>${esc(c.imei)}</dd>` : ""}
         ${seals}
         <dt>Glare</dt><dd>${c.glare_reported ? "reported by operator" : "not reported"}</dd>

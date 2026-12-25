@@ -20,7 +20,7 @@ from trinetra_link.ingest.export import real_inputs_dir
 from trinetra_link.integrity.chain import verify_chain
 from trinetra_link.integrity.stamp import format_place, format_time, provenance_checks, render_stamped, stamp_lines
 from trinetra_link.quality.gate import QualityGate
-from trinetra_link.reconcile.visual import reconcile_visual
+from trinetra_link.reconcile.visual import reconcile_visual, visual_baseline, visual_reference
 from trinetra_link.reconcile.weight import reconcile_weights
 from trinetra_link.schema.models import CheckpointObservation, Journey
 
@@ -124,22 +124,23 @@ def analyze(jid: str) -> Dict[str, Any]:
         median = sorted(c.weights_g)[len(c.weights_g) // 2] if c.weights_g else None
         weight_test = None
         visual = {}
+        refs = visual_reference(cps, k) if k > 1 and cp1 is not None else {}
         if k > 1 and cp1 is not None:
             anom, delta, bound = reconcile_weights(cp1, c, z=Z, scales_file_path=scales_path if scales_path.exists() else None)
             if anom != "UNKNOWN":
                 weight_test = {"delta_g": delta, "bound_g": bound, "changed": bool(anom)}
             if cp1.images and c.images:
-                _, visual = reconcile_visual(cp1, c, visual_threshold=GAMMA, method="local")
+                _, visual = reconcile_visual(visual_baseline(cps, k), c, visual_threshold=GAMMA, method="local")
         evidence = {}
         for key, (obs, _q) in (mods.get(k) or {}).items():
             if key in ("weight", "seal", "photo"):
                 evidence[key] = obs
         photos = []
-        sides1 = {im.side: im for im in (cp1.images if cp1 else [])}
         for im_meta, im in zip(rel[k].get("images", []), c.images):
-            ref_rel = next((i["path"] for i in rel[1]["images"] if i["side"] == im.side), None) if k > 1 and im.side in sides1 else None
+            ref_k = refs.get(im.side)
+            ref_rel = next((i["path"] for i in rel[ref_k]["images"] if i["side"] == im.side), None) if ref_k in rel else None
             photos.append({
-                "side": im.side, "url": f"/api/image/{jid}/{im_meta['path']}",
+                "side": im.side, "ref_cp": ref_k, "url": f"/api/image/{jid}/{im_meta['path']}",
                 "stamped_url": f"/api/image/{jid}/{im_meta['path']}?stamped=1",
                 "ref_url": f"/api/image/{jid}/{ref_rel}" if ref_rel else None,
                 "ref_stamped_url": f"/api/image/{jid}/{ref_rel}?stamped=1" if ref_rel else None,
@@ -149,7 +150,7 @@ def analyze(jid: str) -> Dict[str, Any]:
             })
         checkpoints.append({
             "k": k, "place": CP_PLACES.get(k, f"CP{k}"), "name": rel[k].get("checkpoint_name", f"CP{k}"),
-            "time": c.ts_utc.isoformat(), "weights": c.weights_g, "median": median,
+            "time": c.ts_utc.isoformat(), "weights": c.weights_g, "median": median, "weighed": bool(c.weights_g),
             "scale_id": c.scale_id, "scale_status": c.scale_status,
             "q": round(q, 2), "trusted": q >= THETA, "state": "REFERENCE" if k == 1 else z_k.get(k, "UNK"),
             "evidence": evidence, "weight_test": weight_test, "photos": photos,

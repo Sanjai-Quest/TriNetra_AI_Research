@@ -91,6 +91,9 @@
     .qr-fail { background: color-mix(in srgb, var(--fault) 10%, var(--label)); border: 1px solid var(--fault); color: var(--ink); }
     .qr-fail strong { color: var(--fault); }
     code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+    .field[hidden], .manual-only[hidden], .not-cp1[hidden], .guide-toggle[hidden], .card[hidden] { display: none !important; }
+    .field { margin-bottom: 4px; }
+    .field > .row { margin-bottom: 8px; }
     .who { font-size: 14.5px; margin: -4px 0 12px; padding: 9px 12px; border-radius: 6px; background: var(--paper); color: var(--ink-soft); line-height: 1.45; }
     .who.on { background: color-mix(in srgb, var(--clear) 12%, var(--label)); color: var(--clear); }
     .who.off { background: color-mix(in srgb, var(--fault) 10%, var(--label)); color: var(--fault); }
@@ -131,7 +134,7 @@
         <div>
           <label for="cp_index">Sequence</label>
           <select id="cp_index">
-            <option value="1">CP1: Origin hub (intake)</option>
+            <option value="1">CP1: Origin hub (packing)</option>
             <option value="2">CP2: Warehouse (carrier sorting hub)</option>
             <option value="3">CP3: Delivery handover to customer</option>
             <option value="4">CP4: Return pickup from customer</option>
@@ -142,6 +145,7 @@
       <label for="device_token">Your login token (operator or device token)</label>
       <input type="password" id="device_token" value="" placeholder="Token issued for this device" autocomplete="current-password">
       <p class="who" id="who" role="status" aria-live="polite">Enter your login token to see which checkpoints you can record.</p>
+      <p class="guide-line" id="plan-line" role="status" aria-live="polite" style="margin:0"></p>
     </div>
 
     <!-- Step 2: Camera & Photos -->
@@ -158,10 +162,10 @@
         <div>
           <label for="photo_side">Surface Side</label>
           <select id="photo_side">
-            <option value="front">Front Orthogonal</option>
-            <option value="top">Top / Seal Surface</option>
-            <option value="back">Back Orthogonal</option>
-            <option value="seal">Tamper Seal Close-up</option>
+            <option value="top">Top (courier seal across the lid)</option>
+            <option value="front">Front (box sticker)</option>
+            <option value="seal">Seal close-up</option>
+            <option value="back">Back (optional)</option>
           </select>
         </div>
       </div>
@@ -175,74 +179,100 @@
       </div>
     </div>
 
-    <!-- Step 3: Weighing Protocol -->
-    <div class="card">
-      <h2>3. Three Repeated Weighings (grams)</h2>
+    <!-- Step 3: Weight (hubs only) -->
+    <div class="card" id="weigh-card">
+      <h2>3. Weight on the hub scale (grams)</h2>
+      <div class="row">
+        <div>
+          <label for="scale_status">How was it weighed?</label>
+          <select id="scale_status">
+            <option value="OK">Automatic scale on the sorting line (one settled reading)</option>
+            <option value="MANUAL">Typed from a scale display (three readings)</option>
+            <option value="UNSTABLE">Scale would not settle</option>
+            <option value="ERROR">Scale error</option>
+          </select>
+        </div>
+        <div>
+          <label for="scale_id">Scale ID</label>
+          <input type="text" id="scale_id" value="" placeholder="ID on the scale label">
+        </div>
+      </div>
       <div class="row">
         <div>
           <label for="w1">Reading 1</label>
           <input type="number" step="0.1" id="w1" inputmode="decimal" placeholder="grams" value="">
         </div>
-        <div>
+        <div class="manual-only">
           <label for="w2">Reading 2</label>
           <input type="number" step="0.1" id="w2" inputmode="decimal" placeholder="grams" value="">
         </div>
-        <div>
+        <div class="manual-only">
           <label for="w3">Reading 3</label>
           <input type="number" step="0.1" id="w3" inputmode="decimal" placeholder="grams" value="">
         </div>
       </div>
-      <div class="row">
+      <div class="row not-cp1">
         <div>
-          <label for="scale_id">Scale ID</label>
-          <input type="text" id="scale_id" value="" placeholder="ID on the scale label">
-        </div>
-        <div>
-          <label for="scale_status">Scale Status</label>
-          <select id="scale_status">
-            <option value="OK">OK (Settled)</option>
-            <option value="MANUAL">MANUAL (Verified)</option>
-            <option value="UNSTABLE">UNSTABLE</option>
-            <option value="ERROR">ERROR</option>
-          </select>
-        </div>
-      </div>
-      <div class="row">
-        <div>
-          <label for="permitted_change">Permitted Packaging Change?</label>
-          <select id="permitted_change">
-            <option value="false">No (Packaging Untouched)</option>
-            <option value="true">Yes (Legitimate Re-tape/Box)</option>
-          </select>
-        </div>
-        <div>
-          <label for="tare_delta">Tare Delta (g)</label>
-          <input type="number" step="0.1" id="tare_delta" inputmode="decimal" value="0.0">
+          <label for="tare_delta">Packaging added here (g)</label>
+          <input type="number" step="0.1" id="tare_delta" inputmode="decimal" value="0" min="0">
         </div>
       </div>
       <div class="check-line" id="readings-check" role="status" aria-live="polite"></div>
     </div>
+    <div class="card note-card" id="no-scale-card" hidden>
+      <h2>3. Weight</h2>
+      <p class="guide-line" style="margin:0">Not weighed. There is no scale at the customer's door, so this checkpoint records photos and seals only. The hubs before and after it weigh the parcel.</p>
+    </div>
 
-    <!-- Step 4: Identity & QR -->
+    <!-- Step 4: Seals and IDs (only what this checkpoint can see) -->
     <div class="card">
-      <h2>4. Physical Seal & Serial Identity</h2>
-      <label for="seal_qr">Tamper-Evident Seal QR Code</label>
-      <input type="text" id="seal_qr" placeholder="Scan or enter seal QR payload" value="">
-      <div class="row">
-        <div>
-          <label for="serial">Serial Number</label>
-          <input type="text" id="serial" placeholder="Serial No." value="">
-        </div>
-        <div>
-          <label for="imei">IMEI (if cellular)</label>
-          <input type="text" id="imei" placeholder="Optional IMEI">
+      <h2>4. Seals and IDs</h2>
+      <p class="guide-line" id="seal-help">Scan each code. Pick its state if it is torn, missing or unreadable.</p>
+      <label class="guide-toggle open-box" for="open_box" hidden><input type="checkbox" id="open_box"> Open-box delivery: the item was taken out and checked in front of the customer</label>
+      <div class="field" data-field="L1_FWD">
+        <label for="seal_L1_FWD" id="lab-L1_FWD">Courier seal on the box</label>
+        <div class="row">
+          <div><input type="text" id="seal_L1_FWD" placeholder="Courier seal ID"></div>
+          <div><select id="seal_L1_FWD_state" aria-label="Courier seal state"><option>INTACT</option><option>TORN</option><option>MISSING</option><option>UNREADABLE</option></select></div>
         </div>
       </div>
+      <div class="field" data-field="L1_RET">
+        <label for="seal_L1_RET" id="lab-L1_RET">Return seal</label>
+        <div class="row">
+          <div><input type="text" id="seal_L1_RET" placeholder="Return seal ID"></div>
+          <div><select id="seal_L1_RET_state" aria-label="Return seal state"><option>INTACT</option><option>TORN</option><option>MISSING</option><option>UNREADABLE</option></select></div>
+        </div>
+      </div>
+      <div class="field" data-field="L2_BOX">
+        <label for="seal_L2_BOX">Box sticker (on the side of the box)</label>
+        <div class="row">
+          <div><input type="text" id="seal_L2_BOX" placeholder="Box sticker ID"></div>
+          <div><select id="seal_L2_BOX_state" aria-label="Box sticker state"><option>INTACT</option><option>TORN</option><option>MISSING</option><option>UNREADABLE</option></select></div>
+        </div>
+      </div>
+      <div class="field" data-field="L3_ITEM">
+        <label for="seal_L3_ITEM">Item tag (on the item inside)</label>
+        <div class="row">
+          <div><input type="text" id="seal_L3_ITEM" placeholder="Item tag ID"></div>
+          <div><select id="seal_L3_ITEM_state" aria-label="Item tag state"><option>INTACT</option><option>TORN</option><option>MISSING</option><option>UNREADABLE</option></select></div>
+        </div>
+      </div>
+      <div class="field row" data-field="serial">
+        <div>
+          <label for="serial">Item serial number</label>
+          <input type="text" id="serial" placeholder="Serial on the item" value="">
+        </div>
+        <div>
+          <label for="imei">IMEI (phones only)</label>
+          <input type="text" id="imei" placeholder="Optional">
+        </div>
+      </div>
+      <label class="guide-toggle seal-replaced" for="seal_replaced" hidden><input type="checkbox" id="seal_replaced"> I replaced a damaged courier seal here (enter the new seal above)</label>
       <div class="row">
         <div>
-          <label for="identifier_source">How were seal, serial and IMEI obtained?</label>
+          <label for="identifier_source">How were the IDs read?</label>
           <select id="identifier_source">
-            <option value="scanned">Scanned (QR / barcode reader)</option>
+            <option value="scanned">Scanned</option>
             <option value="typed">Typed from the label</option>
             <option value="photo">Read off the photos</option>
           </select>
@@ -255,25 +285,8 @@
           </select>
         </div>
       </div>
-      <p class="label-like" id="seals-label" style="font-size:14px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">Layered seals: ID and state of each layer (leave a layer blank if it is not present at this checkpoint)</p>
-      <div class="row">
-        <div><input type="text" id="seal_L1_FWD" aria-label="Forward flyer seal ID" placeholder="L1 forward flyer seal ID"></div>
-        <div><select id="seal_L1_FWD_state" aria-label="Forward flyer seal state"><option>INTACT</option><option>TORN</option><option>MISSING</option><option>UNREADABLE</option></select></div>
-      </div>
-      <div class="row">
-        <div><input type="text" id="seal_L1_RET" aria-label="Return flyer seal ID" placeholder="L1 return flyer seal ID"></div>
-        <div><select id="seal_L1_RET_state" aria-label="Return flyer seal state"><option>INTACT</option><option>TORN</option><option>MISSING</option><option>UNREADABLE</option></select></div>
-      </div>
-      <div class="row">
-        <div><input type="text" id="seal_L2_BOX" aria-label="Box sticker ID" placeholder="L2 box sticker ID"></div>
-        <div><select id="seal_L2_BOX_state" aria-label="Box sticker state"><option>INTACT</option><option>TORN</option><option>MISSING</option><option>UNREADABLE</option></select></div>
-      </div>
-      <div class="row">
-        <div><input type="text" id="seal_L3_ITEM" aria-label="Item tag ID" placeholder="L3 item tag ID"></div>
-        <div><select id="seal_L3_ITEM_state" aria-label="Item tag state"><option>INTACT</option><option>TORN</option><option>MISSING</option><option>UNREADABLE</option></select></div>
-      </div>
-      <label for="carrier_log">Carrier Custody Log Notes</label>
-      <textarea id="carrier_log" rows="2" placeholder="Hub transit notes, carrier signature, seal condition"></textarea>
+      <label for="carrier_log">Notes</label>
+      <textarea id="carrier_log" rows="2" placeholder="Anything unusual about the box or the handover"></textarea>
     </div>
 
     <div class="scan-overlay" id="scan-overlay" role="dialog" aria-modal="true" aria-labelledby="scan-title">
@@ -350,9 +363,47 @@
     if (store.get('journey')) document.getElementById('journey_code').value = store.get('journey');
     if (store.get('token')) refreshIdentity();
 
+    // ---- Capture plan: each checkpoint shows only what it can observe (served by /capture-plan) ---------
+    let PLAN = { 1: ['photos', 'weight', 'L1_FWD', 'L2_BOX', 'L3_ITEM', 'serial'], 2: ['photos', 'weight', 'L1_FWD', 'L2_BOX'],
+      3: ['photos', 'L1_FWD', 'L2_BOX'], 4: ['photos', 'L1_RET', 'L2_BOX', 'L3_ITEM', 'serial'],
+      5: ['photos', 'weight', 'L1_RET', 'L2_BOX', 'L3_ITEM', 'serial'] };
+    const PLAN_TEXT = {
+      1: 'Pack the item, put the courier seal across the lid, then record everything: weight, photos, every seal, the item tag and serial.',
+      2: 'The box stays closed: weigh it, photograph it, scan the courier seal and the box sticker.',
+      3: 'At the door: photograph the box and scan the courier seal and the box sticker before handing it over. No weighing.',
+      4: 'Check the returned item (tag, serial), close the box with a new return seal, then photograph it and scan the seals. No weighing.',
+      5: 'Weigh the return, photograph it, scan the return seal and box sticker, then open it and check the item tag and serial.',
+    };
+    const cpNow = () => parseInt(document.getElementById('cp_index').value, 10);
+    function recordsHere() {
+      const k = cpNow(), f = [...(PLAN[k] || [])];
+      if (k === 3 && document.getElementById('open_box').checked) f.push('L3_ITEM', 'serial');
+      return f;
+    }
+    const weighedHere = () => recordsHere().includes('weight');
+    function applyPlan() {
+      const k = cpNow(), rec = recordsHere();
+      document.querySelectorAll('.field').forEach(el => { el.hidden = !rec.includes(el.dataset.field); });
+      document.getElementById('weigh-card').hidden = !rec.includes('weight');
+      document.getElementById('no-scale-card').hidden = rec.includes('weight');
+      document.querySelector('.open-box').hidden = k !== 3;
+      document.querySelector('.seal-replaced').hidden = k !== 2;  // only a hub may log a replacement
+      document.querySelectorAll('.not-cp1').forEach(el => { el.hidden = k === 1; });
+      const manual = document.getElementById('scale_status').value === 'MANUAL';
+      document.querySelectorAll('.manual-only').forEach(el => { el.hidden = !manual; });
+      document.getElementById('lab-L1_FWD').textContent = k === 1 ? 'Courier seal you put across the lid' : 'Courier seal on the box';
+      document.getElementById('lab-L1_RET').textContent = k === 4 ? 'Return seal you put across the lid' : 'Return seal on the box';
+      document.getElementById('plan-line').textContent = 'At CP' + k + ': ' + (PLAN_TEXT[k] || '');
+    }
+    fetch('/capture-plan').then(r => r.json()).then(d => {
+      PLAN = Object.fromEntries(d.checkpoints.map(c => [c.k, c.records])); applyPlan();
+    }).catch(() => {});
+    ['cp_index', 'open_box', 'scale_status'].forEach(id => document.getElementById(id).addEventListener('change', applyPlan));
+    applyPlan();
+
     // ---- QR / barcode scanning (BarcodeDetector, built into Chrome on Android) -------------------------
-    const SCAN_FIELDS = { journey_code: 'journey code', seal_qr: 'box seal QR', serial: 'serial number', imei: 'IMEI',
-      seal_L1_FWD: 'forward flyer seal', seal_L1_RET: 'return flyer seal', seal_L2_BOX: 'box sticker', seal_L3_ITEM: 'item tag' };
+    const SCAN_FIELDS = { journey_code: 'journey code', serial: 'serial number', imei: 'IMEI',
+      seal_L1_FWD: 'courier seal', seal_L1_RET: 'return seal', seal_L2_BOX: 'box sticker', seal_L3_ITEM: 'item tag' };
     const scanOverlay = document.getElementById('scan-overlay'), scanVideo = document.getElementById('scan-video');
     let scanStream = null, scanOwnStream = false, scanTimer = null;
     function stopScan() {
@@ -386,7 +437,6 @@
           input.value = value;
           input.dispatchEvent(new Event('change'));
           if (fieldId !== 'journey_code') document.getElementById('identifier_source').value = 'scanned';
-          if (fieldId === 'seal_qr' && !document.getElementById('seal_L2_BOX').value) document.getElementById('seal_L2_BOX').value = value;
           if (navigator.vibrate) navigator.vibrate(80);
           stopScan();
         } catch (e) { /* keep trying until the code is readable */ }
@@ -488,7 +538,7 @@
       if (k === 1) { guideLine.textContent = 'CP1 sets the reference: hold the phone about 40 cm away, square to the box face, the whole face in frame. Later checkpoints will be guided to match these photos.'; return; }
       if (!code || !tokenValue()) { guideLine.textContent = 'Enter the journey code and device token to see the CP1 framing guide.'; return; }
       try {
-        const r = await fetch('/journeys/' + encodeURIComponent(code) + '/reference/' + encodeURIComponent(side), { headers: { 'X-Device-Token': tokenValue() } });
+        const r = await fetch('/journeys/' + encodeURIComponent(code) + '/reference/' + encodeURIComponent(side) + '?cp=' + k, { headers: { 'X-Device-Token': tokenValue() } });
         if (!r.ok) {
           const d = await r.json().catch(() => ({}));
           guideLine.className = 'guide-line warn';
@@ -499,7 +549,9 @@
         ghostUrl = URL.createObjectURL(await r.blob());
         ghost.src = ghostUrl;
         if (document.getElementById('ghost-on').checked) ghost.classList.add('on');
-        guideLine.textContent = 'Line the box up with the faint CP1 ' + side.toUpperCase() + ' photo: same distance, same angle, same part of the box in frame. Different framing can look like a change to the box.';
+        const refName = (k > 4 && (side === 'top' || side === 'seal')) ? 'CP4' : 'CP1';
+        guideLine.textContent = 'Line the box up with the faint ' + refName + ' ' + side.toUpperCase() + ' photo: same distance, same angle, same part of the box in frame. Different framing can look like a change to the box.'
+          + (k === 4 && (side === 'top' || side === 'seal') ? ' The return seal goes on here, so this face becomes the reference for CP5.' : '');
       } catch (e) { guideLine.textContent = 'Could not load the CP1 framing guide (' + e.message + ').'; }
     }
     ['cp_index', 'photo_side', 'journey_code', 'device_token'].forEach(id => document.getElementById(id).addEventListener('change', refreshGhost));
@@ -611,20 +663,22 @@
       const weights = ['w1', 'w2', 'w3'].map(id => document.getElementById(id).value.trim()).filter(v => v !== '').map(Number);
       line.className = 'check-line';
       readingsCheck = null;
-      if (status !== 'ERROR' && weights.length < 3) return;
+      if (!weighedHere()) return;
+      if (status === 'MANUAL' && weights.length < 3) return;
+      if (status === 'OK' && weights.length < 1) return;
       if (!tokenValue()) return;
       try {
         const r = await fetch('/quality/readings', {
           method: 'POST',
           headers: { 'X-Device-Token': tokenValue(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ weights_g: status === 'ERROR' ? [] : weights, scale_status: status, scale_id: document.getElementById('scale_id').value.trim() || null })
+          body: JSON.stringify({ weights_g: ['ERROR', 'UNSTABLE'].includes(status) ? [] : weights, scale_status: status, scale_id: document.getElementById('scale_id').value.trim() || null })
         });
         const d = await r.json();
         if (!r.ok) throw new Error(d.detail || r.statusText);
         readingsCheck = d;
         if (d.ok) {
           line.className = 'check-line ok';
-          line.textContent = 'Readings are steady (within ' + d.spread_limit_g + ' g of each other).';
+          line.textContent = weights.length > 1 ? 'Readings are steady (within ' + d.spread_limit_g + ' g of each other).' : 'Reading accepted.';
         } else {
           line.className = 'check-line bad';
           line.innerHTML = d.issues.map(i => '<b>' + i.message + '.</b> <span class="fix">' + i.fix + '</span>').join('');
@@ -655,14 +709,27 @@
       if (readingsCheck && !readingsCheck.ok) flagged.push('Weighings: ' + readingsCheck.issues.map(i => i.message.toLowerCase()).join(', '));
       if (flagged.length && !confirm('This checkpoint may not be trusted, and the system may then be unable to decide:\n\n- ' + flagged.join('\n- ') + '\n\nPress Cancel to retake, or OK to submit it as it is.')) return;
 
-      const scaleStatus = document.getElementById('scale_status').value;
-      const readings = ['w1', 'w2', 'w3']
+      const weighed = weighedHere();
+      const scaleStatus = weighed ? document.getElementById('scale_status').value : 'NOT_WEIGHED';
+      const failed = ['ERROR', 'UNSTABLE'].includes(scaleStatus);
+      const readings = !weighed || failed ? [] : ['w1', 'w2', 'w3']
+        .filter(id => scaleStatus === 'MANUAL' || id === 'w1')
         .map(id => document.getElementById(id).value.trim())
         .filter(v => v !== '')
         .map(v => parseFloat(v));
-      if (scaleStatus !== 'ERROR' && (readings.length < 3 || readings.some(w => !(w > 0)))) {
-        return alert('Enter three positive weight readings, or set the scale status to ERROR if the scale failed.');
+      if (weighed && !failed) {
+        const need = scaleStatus === 'MANUAL' ? 3 : 1;
+        if (readings.length < need || readings.some(w => !(w > 0))) {
+          return alert(need === 3 ? 'Enter three positive readings from the scale display, or pick "Scale error".' : 'Enter the scale reading, or pick "Scale error".');
+        }
       }
+      const shown = (f) => recordsHere().includes(f);
+      const tare = weighed ? (parseFloat(document.getElementById('tare_delta').value) || 0) : 0;
+      const replaced = document.getElementById('seal_replaced').checked && !document.getElementById('seal_replaced').closest('label').hidden;
+      const newSeal = document.getElementById('seal_L1_FWD').value.trim();
+      if (replaced && !newSeal) return alert('Enter or scan the new courier seal you put on.');
+      const notes = [document.getElementById('carrier_log').value.trim(),
+        replaced ? 'seal replaced at CP' + cp + ', new seal ' + newSeal : ''].filter(Boolean).join('; ');
 
       const metadata = {
         journey_code: code,
@@ -670,16 +737,17 @@
         ts_utc: new Date().toISOString(),
         device_id: 'BROWSER-CLIENT-01',
         operator_id: 'FIELD-OP',
-        weights_g: scaleStatus === 'ERROR' ? [] : readings,
-        scale_id: document.getElementById('scale_id').value.trim(),
-        scale_status: document.getElementById('scale_status').value,
-        seal_qr: document.getElementById('seal_qr').value.trim() || null,
-        serial: document.getElementById('serial').value.trim() || null,
-        imei: document.getElementById('imei').value.trim() || null,
-        carrier_log: document.getElementById('carrier_log').value.trim() || null,
+        weights_g: readings,
+        scale_id: weighed ? document.getElementById('scale_id').value.trim() : null,
+        scale_status: scaleStatus,
+        seal_qr: shown('L2_BOX') ? (document.getElementById('seal_L2_BOX').value.trim() || null) : null,
+        serial: shown('serial') ? (document.getElementById('serial').value.trim() || null) : null,
+        imei: shown('serial') ? (document.getElementById('imei').value.trim() || null) : null,
+        carrier_log: notes || null,
         identifier_source: document.getElementById('identifier_source').value,
         glare_reported: document.getElementById('glare_reported').value === 'true',
         seals: ['L1_FWD', 'L1_RET', 'L2_BOX', 'L3_ITEM']
+          .filter(layer => shown(layer))
           .map(layer => {
             const id = document.getElementById('seal_' + layer).value.trim();
             const state = document.getElementById('seal_' + layer + '_state').value;
@@ -687,8 +755,8 @@
             return { layer: layer, seal_id_read: id || null, state: state };
           })
           .filter(s => s !== null),
-        permitted_packaging_change: document.getElementById('permitted_change').value === 'true',
-        tare_delta_g: parseFloat(document.getElementById('tare_delta').value) || 0.0,
+        permitted_packaging_change: replaced || tare > 0,
+        tare_delta_g: tare,
         client_hashes: {},
         photo_meta: Object.fromEntries(capturedPhotos.map(p => [p.filename, p.meta]))
       };
@@ -721,7 +789,8 @@
             ${q.reasons.length ? 'Notes: ' + q.reasons.join(', ') : 'All physical metadata gates passed.'}<br>
             Saved to: <code>${data.saved_folder || ''}</code><br>
             Evidence sealed: fingerprint <code>${(data.record_hash || '').slice(0, 16)}…</code> (linked to the previous checkpoint)<br>
-            Recorded by <code>${data.checkpoint.operator_id}</code>${data.checkpoint.location_check ? ', location check: ' + data.checkpoint.location_check : ''}.
+            Recorded by <code>${data.checkpoint.operator_id}</code>${data.checkpoint.location_check ? ', location check: ' + data.checkpoint.location_check : ''}.<br>
+            ${data.checkpoint.photo_id_check ? 'IDs read from the photos: ' + data.checkpoint.photo_id_check + '<br>' : ''}
             ${parseInt(cp) < 5 ? 'Next in this journey: CP' + (parseInt(cp) + 1) + '. Take new photos there; photos from this checkpoint are not reused.' : 'Journey complete: all five checkpoints are recorded. Open it in the TriNetra-Link Console to analyse it.'}
             ${(data.warnings || []).length ? '<br><strong>Warning:</strong> ' + data.warnings.join(' ') : ''}
           `;

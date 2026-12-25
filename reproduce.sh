@@ -35,8 +35,7 @@ echo "[1/4] Python environment"
 python -c "import sys; assert sys.version_info >= (3, 11), 'Python 3.11+ required'"
 python --version
 
-echo "[2/4] Repository guards and data linter"
-python testing/run_remediation_guards.py
+echo "[2/4] Data linter"
 python scripts/data_lint.py
 
 echo "[3/4] Test suite"

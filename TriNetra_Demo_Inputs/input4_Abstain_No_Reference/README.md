@@ -10,11 +10,11 @@ A pair of running shoes (900 g + 75 g packaging). The seller's dispatch record (
 ## What was recorded
 | Checkpoint | Weight readings (g) | Note |
 |---|---|---|
-| CP1 Origin hub (seller dispatch) | scale ERROR | Seller packed in a dark store room: scale ERROR, photos dark and blurred |
+| CP1 Origin hub (packing) | scale ERROR | Seller packed in a dark store room: scale ERROR, photos dark and blurred |
 | CP2 Warehouse (carrier sorting hub) | 974.73, 974.55, 975.27 | - |
-| CP3 Delivery to customer | 974.58, 975.32, 974.79 | - |
-| CP4 Return pickup from customer | 973.39, 975.20, 976.05 | - |
-| CP5 Return hub | 655.47, 655.05, 655.00 | One shoe missing (320 g lighter) |
+| CP3 Delivery to customer | scale ERROR | - |
+| CP4 Return pickup from customer | scale ERROR | - |
+| CP5 Return hub | 656.03, 655.31, 655.05 | One shoe missing (320 g lighter) |
 
 ## Run it
 From the TriNetraAI project folder (virtual environment active):

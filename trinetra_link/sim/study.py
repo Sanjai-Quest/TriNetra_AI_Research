@@ -28,7 +28,7 @@ from trinetra_link.schema.models import Journey
 from trinetra_link.staging.determinability import derive_ground_truth
 from trinetra_link.store.database import Store
 
-from trinetra_link.topology import CUSTOMER_LABEL, DOORSTEP_CPS, K, LEGIT
+from trinetra_link.topology import CUSTOMER_LABEL, K, LEGIT, NOT_WEIGHED, observes
 
 S2 = CUSTOMER_LABEL  # the customer's stage (S3 under protocol v3.0); name kept for compatibility
 THETA_GRID = [round(x, 2) for x in np.arange(0.30, 0.91, 0.05)]
@@ -50,12 +50,22 @@ def load_benchmark(bench_dir: Path | str, split: str) -> Dict[str, Any]:
 
 
 def field_mask(j: Journey) -> Journey:
-    """No weighings at the doorstep checkpoints (delivery handover, return pickup): a delivery agent carries no scale."""
+    """Keep only what each checkpoint can observe in the field (topology.CAPTURE_PLAN).
+
+    No weighings at the doorstep (CP3, CP4): an agent carries no scale. No item tag, serial or IMEI at CP2
+    and CP3: the box is closed there, so only its outside (photos, courier seal, box sticker) is seen.
+    """
     cps = []
     for cp in j.checkpoints:
         c = cp.model_copy(deep=True)
-        if c.cp_index in DOORSTEP_CPS:
+        k = c.cp_index
+        if not observes(k, "weight"):
             c.weights_g = []
+            c.scale_status = NOT_WEIGHED
+        if not observes(k, "serial"):
+            c.serial = None
+            c.imei = None
+        c.seals = [s for s in c.seals if observes(k, s.layer)]
         cps.append(c)
     return Journey(journey_code=j.journey_code, checkpoints=cps, metadata=dict(j.metadata or {}))
 

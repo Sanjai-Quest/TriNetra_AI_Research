@@ -45,7 +45,31 @@ CUSTOMER_LABEL = STAGE_LABELS[CUSTOMER_STAGE]
 DELIVERY_CP = 3        # last checkpoint of the forward journey; the forward flyer is recorded up to here
 PICKUP_CP = 4          # the return flyer is applied here and recorded from here on
 HUB_CPS: Tuple[int, ...] = (1, 2, 5)    # checkpoints at a facility with a fixed scale
-DOORSTEP_CPS: Tuple[int, ...] = (3, 4)  # checkpoints at the customer's door (no scale under the field mask)
+DOORSTEP_CPS: Tuple[int, ...] = (3, 4)  # checkpoints at the customer's door: no scale
+
+# What each checkpoint can physically observe (protocol v3.1). The shipped unit is the box itself:
+#   L1  courier seal across the box opening (forward seal applied at CP1, return seal applied at CP4)
+#   L2  box ID sticker on the outside of the box (stays on when the box is opened)
+#   L3  numbered tag on the item, and the item's serial / IMEI, inside the box
+# Hubs weigh every parcel on the sorting line; agents at the door carry no scale. The inside of the box
+# is seen only where the box is open: packing at the origin hub, the pickup agent's return check, and the
+# return hub's inspection. CP2 and CP3 see only the outside.
+OUTSIDE = ("photos", "L2_BOX")
+INSIDE = ("L3_ITEM", "serial")
+CAPTURE_PLAN: Dict[int, Tuple[str, ...]] = {
+    1: ("photos", "weight", "L1_FWD", "L2_BOX", "L3_ITEM", "serial"),  # packed and sealed here
+    2: ("photos", "weight", "L1_FWD", "L2_BOX"),                       # outside only
+    3: ("photos", "L1_FWD", "L2_BOX"),                                 # outside only, no scale
+    4: ("photos", "L1_RET", "L2_BOX", "L3_ITEM", "serial"),            # return check, then the return seal; no scale
+    5: ("photos", "weight", "L1_RET", "L2_BOX", "L3_ITEM", "serial"),  # inspection
+}
+WEIGHED_CPS: Tuple[int, ...] = tuple(k for k, f in CAPTURE_PLAN.items() if "weight" in f)
+NOT_WEIGHED = "NOT_WEIGHED"  # scale_status of a checkpoint with no scale
+
+
+def observes(k: int, field: str) -> bool:
+    """True when checkpoint k records this field under the capture plan."""
+    return field in CAPTURE_PLAN.get(k, ())
 
 LEGIT = "ATTR_CONFIRMED_LEGITIMATE"
 ABSTAIN_DEGRADED = "ATTR_ABSTAIN_DEGRADED"

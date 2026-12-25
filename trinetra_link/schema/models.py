@@ -64,6 +64,11 @@ class CheckpointObservation(BaseModel):
     location_check: Optional[str] = Field(
         default=None, description="Photo location vs the checkpoint's site: 'ok', 'outside:<m>m' or 'unknown'"
     )
+    photo_id_check: Optional[str] = Field(
+        default=None,
+        description="Seal and sticker IDs read by the server from the QR codes in the photos vs the IDs entered: "
+                    "'confirmed: ...', 'conflict: ...' or 'unread'",
+    )
     prev_record_hash: Optional[str] = Field(
         default=None, description="Evidence chain: fingerprint of the previous checkpoint record (journey start for CP1)"
     )

@@ -6,7 +6,7 @@
     {
       "journey_code": "DEMO-PHONE-0002",
       "cp_index": 1,
-      "checkpoint_name": "CP1 Origin hub (seller dispatch)",
+      "checkpoint_name": "CP1 Origin hub (packing)",
       "ts_utc": "2026-11-10T10:00:00+00:00",
       "device_id": "DEMO_PHONE_1",
       "operator_id": "OP_DEMO_1",
@@ -83,7 +83,7 @@
       "scale_id": "SCALE_WH_02",
       "scale_status": "OK",
       "seal_qr": "BOX-975256",
-      "serial": "SN975256",
+      "serial": null,
       "imei": null,
       "identifier_source": "scanned",
       "glare_reported": false,
@@ -98,11 +98,6 @@
         {
           "layer": "L2_BOX",
           "seal_id_read": "BOX-975256",
-          "state": "INTACT"
-        },
-        {
-          "layer": "L3_ITEM",
-          "seal_id_read": "TAG-975256",
           "state": "INTACT"
         }
       ],
@@ -131,7 +126,7 @@
       ],
       "operator_note": "",
       "prev_record_hash": "1632b66bb8a790a7ad8d15c775d67b3753b3e5678f804a231b444b63e3dfa3b5",
-      "record_hash": "055af55c7a3aeddfc9dc5a39e9aa033bd2af0a94dd07b8e06f33ba2132dac891"
+      "record_hash": "188dbcb109ac17a2b8d63224f71ad356abbd9126ac0f4a42cfea15b08f46bacf"
     },
     {
       "journey_code": "DEMO-PHONE-0002",
@@ -140,15 +135,11 @@
       "ts_utc": "2026-11-12T12:00:00+00:00",
       "device_id": "DEMO_PHONE_3",
       "operator_id": "OP_DEMO_3",
-      "weights_g": [
-        294.98,
-        295.46,
-        296.27
-      ],
-      "scale_id": "SCALE_DOOR_03",
-      "scale_status": "OK",
+      "weights_g": [],
+      "scale_id": "NONE",
+      "scale_status": "NOT_WEIGHED",
       "seal_qr": "BOX-975256",
-      "serial": "SN975256",
+      "serial": null,
       "imei": null,
       "identifier_source": "scanned",
       "glare_reported": false,
@@ -164,39 +155,34 @@
           "layer": "L2_BOX",
           "seal_id_read": "BOX-975256",
           "state": "INTACT"
-        },
-        {
-          "layer": "L3_ITEM",
-          "seal_id_read": "TAG-975256",
-          "state": "INTACT"
         }
       ],
       "images": [
         {
           "side": "TOP",
           "path": "images/CP3_TOP.jpg",
-          "sha256": "a58c5fa934295ca26e5dbffddb345ef55364b80c16eaeabd09e6679ed0398f0d",
+          "sha256": "b00d2aca7866e888577ba80f2dafa8dc4b3e372d3351ab17471a46cf9d8daa1b",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP3_LABEL.jpg",
-          "sha256": "da849d240956268bf85ae26d8d7a8e5060a23ea4e25208ada977cc8fd10fc92d",
+          "sha256": "9f7daeff7e289d95157b83e27313e749fd51d8b5f331c61d6732f46b6a287fff",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP3_SEAL.jpg",
-          "sha256": "a0bb3e591dba2093d25cc56d699f68a7be14030b18828e6befd9405389b0c6a6",
+          "sha256": "1d9ca683f0083528b34d965cd16e2208d8f67be014732ecb362da2d1ef8bb049",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "",
-      "prev_record_hash": "055af55c7a3aeddfc9dc5a39e9aa033bd2af0a94dd07b8e06f33ba2132dac891",
-      "record_hash": "786627b25d26f86671899285258ea72fee7f9bbc8ef1f69a731e5e8e78c4b4db"
+      "prev_record_hash": "188dbcb109ac17a2b8d63224f71ad356abbd9126ac0f4a42cfea15b08f46bacf",
+      "record_hash": "2210a78efe2b58cec56f9d12408e7141be4d3bd85118f3cbc9d4b2fb7c045227"
     },
     {
       "journey_code": "DEMO-PHONE-0002",
@@ -205,13 +191,9 @@
       "ts_utc": "2026-11-19T13:00:00+00:00",
       "device_id": "DEMO_PHONE_4",
       "operator_id": "OP_DEMO_4",
-      "weights_g": [
-        295.41,
-        294.27,
-        295.23
-      ],
-      "scale_id": "SCALE_DOOR_04",
-      "scale_status": "OK",
+      "weights_g": [],
+      "scale_id": "NONE",
+      "scale_status": "NOT_WEIGHED",
       "seal_qr": "BOX-975256",
       "serial": "SN975256",
       "imei": null,
@@ -240,28 +222,28 @@
         {
           "side": "TOP",
           "path": "images/CP4_TOP.jpg",
-          "sha256": "917bf4bcf885f0d6992a4c619016e055f8d1075e3605acffb20f77d41143c6b0",
+          "sha256": "c2e34ff3619c4b2543da3167de90cd47151ec6fbfd382f6ca193594b815777f7",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP4_LABEL.jpg",
-          "sha256": "ea23b768e6fbbd36efcac3d35151b7d00282fabcfb4f56623511d27210840958",
+          "sha256": "4ca1d41e7d97a8fae12d3ebbb328b5a74d78a02adbbdc7605b7651abdc232103",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP4_SEAL.jpg",
-          "sha256": "c33819092e222d4bde448243c30c854dc00a548a79d893c81220ff62a407b42f",
+          "sha256": "423819e9bff362d9bc558648ca9741b310c82645460455f64f315c5ece95e3b9",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "",
-      "prev_record_hash": "786627b25d26f86671899285258ea72fee7f9bbc8ef1f69a731e5e8e78c4b4db",
-      "record_hash": "1484e96b5a113118041d812955a333335ddc5736bea455bfe16ce42b035f0331"
+      "prev_record_hash": "2210a78efe2b58cec56f9d12408e7141be4d3bd85118f3cbc9d4b2fb7c045227",
+      "record_hash": "bbae6fb1de102cb9208ea3cff947a57993a02d205ae50b13c9bb01a8108d624a"
     },
     {
       "journey_code": "DEMO-PHONE-0002",
@@ -271,9 +253,9 @@
       "device_id": "DEMO_PHONE_5",
       "operator_id": "OP_DEMO_5",
       "weights_g": [
-        209.94,
-        210.15,
-        210.0
+        209.56,
+        209.75,
+        210.24
       ],
       "scale_id": "SCALE_RET_05",
       "scale_status": "OK",
@@ -305,28 +287,28 @@
         {
           "side": "TOP",
           "path": "images/CP5_TOP.jpg",
-          "sha256": "510f213f9e129ae50a790d77239d50b9789a1b292ba00c74b0f00d65d36ff06f",
+          "sha256": "62d3c2a748a7025d5eb4bea64c3bc48d4085126c4f54be98e02f51864c919a68",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP5_LABEL.jpg",
-          "sha256": "7abe1c0a7a4e3c1f56fd2de51fe6cb82225ec658b21f30ea8b3f2265d62247e8",
+          "sha256": "4a69d869cda6801ab1a71deae42a401624f349b350c5ec30c0314682812e0f56",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP5_SEAL.jpg",
-          "sha256": "e4b9c24c15b4df07ab19e4d201c473f46aea85c8d8b332c9eaf5a239812594c5",
+          "sha256": "321f6428dc1b2d4d246986829e4b41f558a25cefb7d2f2330ac7a464c37dd16e",
           "w": 640,
           "h": 480
         }
       ],
-      "operator_note": "Return flyer seal ID differs; item tag missing; box re-taped",
-      "prev_record_hash": "1484e96b5a113118041d812955a333335ddc5736bea455bfe16ce42b035f0331",
-      "record_hash": "d8829cf546fd288df3e5b9a3b0fd511f07e7379b09622dc01917762473d5d2f5"
+      "operator_note": "Return seal ID differs; item tag missing; box re-taped",
+      "prev_record_hash": "bbae6fb1de102cb9208ea3cff947a57993a02d205ae50b13c9bb01a8108d624a",
+      "record_hash": "9f996684af6e99896380a8c41c968dab9751ad3f55edc782096ed2932abe251e"
     }
   ]
 }

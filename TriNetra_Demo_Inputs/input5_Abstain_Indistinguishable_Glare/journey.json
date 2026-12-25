@@ -6,7 +6,7 @@
     {
       "journey_code": "DEMO-HEADPH-0005",
       "cp_index": 1,
-      "checkpoint_name": "CP1 Origin hub (seller dispatch)",
+      "checkpoint_name": "CP1 Origin hub (packing)",
       "ts_utc": "2026-11-10T10:00:00+00:00",
       "device_id": "DEMO_PHONE_1",
       "operator_id": "OP_DEMO_1",
@@ -83,7 +83,7 @@
       "scale_id": "SCALE_WH_02",
       "scale_status": "OK",
       "seal_qr": "BOX-89E588",
-      "serial": "SN89E588",
+      "serial": null,
       "imei": null,
       "identifier_source": "scanned",
       "glare_reported": false,
@@ -98,11 +98,6 @@
         {
           "layer": "L2_BOX",
           "seal_id_read": "BOX-89E588",
-          "state": "INTACT"
-        },
-        {
-          "layer": "L3_ITEM",
-          "seal_id_read": "TAG-89E588",
           "state": "INTACT"
         }
       ],
@@ -131,7 +126,7 @@
       ],
       "operator_note": "",
       "prev_record_hash": "a78ee54d3138480934ecafc5d05dfcce34868b39c227b9bea08872a7d0ec5afe",
-      "record_hash": "63035ae98cef51c375cb42966c1d126c4f8815be3d6f901f47006ffe6ea1d5e7"
+      "record_hash": "b8e65417d3a6354d76bf8967f7c1394aab00ab4e5c6b9c810e3666602419a344"
     },
     {
       "journey_code": "DEMO-HEADPH-0005",
@@ -140,15 +135,11 @@
       "ts_utc": "2026-11-12T12:00:00+00:00",
       "device_id": "DEMO_PHONE_3",
       "operator_id": "OP_DEMO_3",
-      "weights_g": [
-        324.3,
-        324.45,
-        325.01
-      ],
-      "scale_id": "SCALE_DOOR_03",
-      "scale_status": "OK",
+      "weights_g": [],
+      "scale_id": "NONE",
+      "scale_status": "NOT_WEIGHED",
       "seal_qr": "BOX-89E588",
-      "serial": "SN89E588",
+      "serial": null,
       "imei": null,
       "identifier_source": "scanned",
       "glare_reported": false,
@@ -164,39 +155,34 @@
           "layer": "L2_BOX",
           "seal_id_read": "BOX-89E588",
           "state": "INTACT"
-        },
-        {
-          "layer": "L3_ITEM",
-          "seal_id_read": "TAG-89E588",
-          "state": "INTACT"
         }
       ],
       "images": [
         {
           "side": "TOP",
           "path": "images/CP3_TOP.jpg",
-          "sha256": "146cf64e39e12347b2b65422fc7b70f3c7d177876fb09e0eea15df955691bd92",
+          "sha256": "ad8962f5c7cdad04303f4c4e50764cb1a004da894b79b83525c0853f9138c3cd",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP3_LABEL.jpg",
-          "sha256": "5b3b68c393a8ab25478e8195a05d010b94f9241bc505cef47779a7231b6faa94",
+          "sha256": "b9740670ff2cc999dd29f7689bdf4063de55d91437f77c51a63a82f052f56554",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP3_SEAL.jpg",
-          "sha256": "7b173998325e39fc0aba622f27926d70a0219ae47da5e358b356978b776ccaee",
+          "sha256": "6fb0185cd57166c44d3eea94b8e8503caccc31f85daac7751d8263b6326dbf24",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "",
-      "prev_record_hash": "63035ae98cef51c375cb42966c1d126c4f8815be3d6f901f47006ffe6ea1d5e7",
-      "record_hash": "e5527f9fdab50bb98fe6536fcceadd9953943cd8a36e6c5d0b70b564e0dfe641"
+      "prev_record_hash": "b8e65417d3a6354d76bf8967f7c1394aab00ab4e5c6b9c810e3666602419a344",
+      "record_hash": "1eced33839991246ed8d13bd746ad1fd52e0550025b63820d3dc721882192aab"
     },
     {
       "journey_code": "DEMO-HEADPH-0005",
@@ -205,13 +191,9 @@
       "ts_utc": "2026-11-19T13:00:00+00:00",
       "device_id": "DEMO_PHONE_4",
       "operator_id": "OP_DEMO_4",
-      "weights_g": [
-        324.99,
-        324.99,
-        325.24
-      ],
-      "scale_id": "SCALE_DOOR_04",
-      "scale_status": "OK",
+      "weights_g": [],
+      "scale_id": "NONE",
+      "scale_status": "NOT_WEIGHED",
       "seal_qr": "BOX-89E588",
       "serial": "SN89E588",
       "imei": null,
@@ -240,28 +222,28 @@
         {
           "side": "TOP",
           "path": "images/CP4_TOP.jpg",
-          "sha256": "9da17535e85fbda6f12f8ea5aa081c716eddaefc268e8008506dcffb7411dca0",
+          "sha256": "df9c5e468132fb871b96744dd8ae2b290bc5d6874d93150c567a8c1f5ed20d14",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP4_LABEL.jpg",
-          "sha256": "8f8128f02ce8723bcf49958f8e21b48574f15c24a1e17535298f08a52b5bdeff",
+          "sha256": "750a87b3d708f02256d0d7c128ae97d9b9a2dab71bebea3c5daf78615c7abec9",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP4_SEAL.jpg",
-          "sha256": "16a96a76590b3f31e9151526ba7108cb91a82cb18cf50e8168679548f06bec99",
+          "sha256": "e00671b050351b982355be2da8947f5c10813ba258228a22f119ce094ccfd196",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "Strong glare over the box top (reported)",
-      "prev_record_hash": "e5527f9fdab50bb98fe6536fcceadd9953943cd8a36e6c5d0b70b564e0dfe641",
-      "record_hash": "5ec3db211938dc46ca8f869917e4b60c7af68db2cdf41b8a83829a60c7d65f3d"
+      "prev_record_hash": "1eced33839991246ed8d13bd746ad1fd52e0550025b63820d3dc721882192aab",
+      "record_hash": "fe9e38e740cc77d5540ae8f4da0715c5a495a5fa890a15fea02e46b3e7672812"
     },
     {
       "journey_code": "DEMO-HEADPH-0005",
@@ -271,9 +253,9 @@
       "device_id": "DEMO_PHONE_5",
       "operator_id": "OP_DEMO_5",
       "weights_g": [
-        324.87,
-        325.83,
-        325.62
+        324.93,
+        323.92,
+        324.64
       ],
       "scale_id": "SCALE_RET_05",
       "scale_status": "OK",
@@ -305,28 +287,28 @@
         {
           "side": "TOP",
           "path": "images/CP5_TOP.jpg",
-          "sha256": "46a50d3a9b9682bb5d018467200c389b65ff5991b878f6e1f8afcd7dedab3e0c",
+          "sha256": "d5cf3469f98fa71ef45ec5af0bb30fd6b6ded47bc66e27f1f81da9b9b436a4e6",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP5_LABEL.jpg",
-          "sha256": "940cc91cbe73965c4030e7d51e1f9673bf8126adb6238861c1fc7c00d2447381",
+          "sha256": "5a949146f19a0ebab4691ef8912ff43dbbfe76821c50096027aa8fe5f71f0565",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP5_SEAL.jpg",
-          "sha256": "fa2331e4404201bd4afd482555c84a7a0df5d9be9d326ad637a8276f917a5725",
+          "sha256": "11a40456465d975bbc9f93b5ebe7524049fad41bc7f402c7fffd4480d7f2b1c6",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "Strong glare over the box top (reported)",
-      "prev_record_hash": "5ec3db211938dc46ca8f869917e4b60c7af68db2cdf41b8a83829a60c7d65f3d",
-      "record_hash": "d8ef1773ce178f16323b1594e14c4f87a5be8c582cda66d248b5ad5f41dd12d2"
+      "prev_record_hash": "fe9e38e740cc77d5540ae8f4da0715c5a495a5fa890a15fea02e46b3e7672812",
+      "record_hash": "1fdfb2d1193984cc8453b61e7d6f45c19745ca29eff9ed3f088625bbd7d70e18"
     }
   ]
 }

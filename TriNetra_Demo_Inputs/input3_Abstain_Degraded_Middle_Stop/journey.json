@@ -6,7 +6,7 @@
     {
       "journey_code": "DEMO-WATCH-0003",
       "cp_index": 1,
-      "checkpoint_name": "CP1 Origin hub (seller dispatch)",
+      "checkpoint_name": "CP1 Origin hub (packing)",
       "ts_utc": "2026-11-10T10:00:00+00:00",
       "device_id": "DEMO_PHONE_1",
       "operator_id": "OP_DEMO_1",
@@ -83,7 +83,7 @@
       "scale_id": "SCALE_WH_02",
       "scale_status": "OK",
       "seal_qr": "BOX-D3AEA2",
-      "serial": "SND3AEA2",
+      "serial": null,
       "imei": null,
       "identifier_source": "scanned",
       "glare_reported": false,
@@ -98,11 +98,6 @@
         {
           "layer": "L2_BOX",
           "seal_id_read": "BOX-D3AEA2",
-          "state": "INTACT"
-        },
-        {
-          "layer": "L3_ITEM",
-          "seal_id_read": "TAG-D3AEA2",
           "state": "INTACT"
         }
       ],
@@ -131,7 +126,7 @@
       ],
       "operator_note": "",
       "prev_record_hash": "edd4c4a3e3f20181d4b23517aae71428e4df25961ccc826e161006fd55a94874",
-      "record_hash": "458d418116277eb6501bb86d64c4ef19739454fede2cdf2eb59dbc31cb4029d3"
+      "record_hash": "549ab4297956ae7ba6893f28a831bd0d62739b60b9f3662f3fe3738f2fcd5e7c"
     },
     {
       "journey_code": "DEMO-WATCH-0003",
@@ -140,15 +135,11 @@
       "ts_utc": "2026-11-12T12:00:00+00:00",
       "device_id": "DEMO_PHONE_3",
       "operator_id": "OP_DEMO_3",
-      "weights_g": [
-        135.71,
-        136.42,
-        136.0
-      ],
-      "scale_id": "SCALE_DOOR_03",
-      "scale_status": "OK",
+      "weights_g": [],
+      "scale_id": "NONE",
+      "scale_status": "NOT_WEIGHED",
       "seal_qr": "BOX-D3AEA2",
-      "serial": "SND3AEA2",
+      "serial": null,
       "imei": null,
       "identifier_source": "scanned",
       "glare_reported": false,
@@ -164,39 +155,34 @@
           "layer": "L2_BOX",
           "seal_id_read": "BOX-D3AEA2",
           "state": "INTACT"
-        },
-        {
-          "layer": "L3_ITEM",
-          "seal_id_read": "TAG-D3AEA2",
-          "state": "INTACT"
         }
       ],
       "images": [
         {
           "side": "TOP",
           "path": "images/CP3_TOP.jpg",
-          "sha256": "802ff4a536b10b5f88bf6bcebdc815afc77d0d422666c6911da0939ea2386b1f",
+          "sha256": "4c173282bb28edfa96b197c0d2e8bd8318ee51d358e7745536512a49322ccf6f",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP3_LABEL.jpg",
-          "sha256": "6db11728a3bdf1d4e3ee6e2760a94818d4c6e9fb8ebfa033a75266790f98ec3f",
+          "sha256": "b1e8b415099eab65149976e222795cfbb68415d866a9f1834019699174eb60e5",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP3_SEAL.jpg",
-          "sha256": "ccc99c88a5c0e24ba20abb648667cf85d61c0a6af5f052a272cdf78ea83ff369",
+          "sha256": "5e52c2fc02883f51a21e237caf4545890194b7b1aeeb2665d9120b6f360eadb8",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "",
-      "prev_record_hash": "458d418116277eb6501bb86d64c4ef19739454fede2cdf2eb59dbc31cb4029d3",
-      "record_hash": "879de407f623c6e7cec1d14bc8410aae0016ec3335a9b733ce03a8f3dc8390eb"
+      "prev_record_hash": "549ab4297956ae7ba6893f28a831bd0d62739b60b9f3662f3fe3738f2fcd5e7c",
+      "record_hash": "7516a94e5a910b2ce19b5b1871d0becf162da642b305c096f2a951145162cac8"
     },
     {
       "journey_code": "DEMO-WATCH-0003",
@@ -206,8 +192,8 @@
       "device_id": "DEMO_PHONE_4",
       "operator_id": "OP_DEMO_4",
       "weights_g": [],
-      "scale_id": "SCALE_DOOR_04",
-      "scale_status": "ERROR",
+      "scale_id": "NONE",
+      "scale_status": "NOT_WEIGHED",
       "seal_qr": "BOX-D3AEA2",
       "serial": "SND3AEA2",
       "imei": null,
@@ -236,28 +222,28 @@
         {
           "side": "TOP",
           "path": "images/CP4_TOP.jpg",
-          "sha256": "3c4a30a8b902d8d4cb88bf772f5263bffa57e631f906468e2e6024a993475d97",
+          "sha256": "f591f304f6f59a82953c3931856d985105ea7dc14dd6e2e5c84728b6ece64487",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP4_LABEL.jpg",
-          "sha256": "6580c84c11f14d5dd56f2df1ffbe45607cd70a993adf0ca2db7c3e2539235436",
+          "sha256": "d8a8718e6250d0be448c16f9a52e3ae67877de0b9dbabab990b294aaffd4637d",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP4_SEAL.jpg",
-          "sha256": "f0757a7fafc33692b79889d05613de2f4b8e7f5f3cbc110d3b9030b7fbeeaa45",
+          "sha256": "48fcc83d651322598e570490e5e5c208ce25e8404cb1a7f41ae44bab0bee5a6d",
           "w": 640,
           "h": 480
         }
       ],
-      "operator_note": "Night pickup: scale showed ERROR, photos dark and blurred",
-      "prev_record_hash": "879de407f623c6e7cec1d14bc8410aae0016ec3335a9b733ce03a8f3dc8390eb",
-      "record_hash": "f0c184d037e13500c162d308e625bbc7efbf479c7dce4a1079a56306590037e2"
+      "operator_note": "Night pickup: photos dark and blurred",
+      "prev_record_hash": "7516a94e5a910b2ce19b5b1871d0becf162da642b305c096f2a951145162cac8",
+      "record_hash": "4868a3a1f8483927ce04f31fd3d75427724169598055d9a3d86a3f309687ff04"
     },
     {
       "journey_code": "DEMO-WATCH-0003",
@@ -267,9 +253,9 @@
       "device_id": "DEMO_PHONE_5",
       "operator_id": "OP_DEMO_5",
       "weights_g": [
-        95.31,
-        95.04,
-        95.49
+        95.05,
+        94.86,
+        94.47
       ],
       "scale_id": "SCALE_RET_05",
       "scale_status": "OK",
@@ -301,28 +287,28 @@
         {
           "side": "TOP",
           "path": "images/CP5_TOP.jpg",
-          "sha256": "7ffbf4112af80e0925e209f5395ee350361075b7044433d4657348a3b0eb7518",
+          "sha256": "706a9409faa5395ec517686acbda624b738d81bdbcf0180cef386dbd1689c387",
           "w": 640,
           "h": 480
         },
         {
           "side": "LABEL",
           "path": "images/CP5_LABEL.jpg",
-          "sha256": "ddb53973c5c0d3d5de3c870c7ad57c3579e4956ce353ebc58622f2a7315352d9",
+          "sha256": "3c7366649a57854cdf80ac7c203c49e4945853f88205936dc45597bc3f2f11fa",
           "w": 640,
           "h": 480
         },
         {
           "side": "SEAL",
           "path": "images/CP5_SEAL.jpg",
-          "sha256": "34b22097d3a525df43d160ac9e51bb28f9ebe91ea909327e5f3c1a7884476fc0",
+          "sha256": "b3ceb519d2bab592a5c4038c8d1679b3ada8bdaaf3be6fd872e77a7b42ab0d5e",
           "w": 640,
           "h": 480
         }
       ],
       "operator_note": "Box seal ID differs; item tag missing",
-      "prev_record_hash": "f0c184d037e13500c162d308e625bbc7efbf479c7dce4a1079a56306590037e2",
-      "record_hash": "e43cdebbeafabd116114875b6b776fc45455b7f71e594a81d4b6d710494bb6c8"
+      "prev_record_hash": "4868a3a1f8483927ce04f31fd3d75427724169598055d9a3d86a3f309687ff04",
+      "record_hash": "0ecfdeb713fce69fc5ec229ade3ffdae52afbd14b2ae272fb988d2765e6c2b2f"
     }
   ]
 }
