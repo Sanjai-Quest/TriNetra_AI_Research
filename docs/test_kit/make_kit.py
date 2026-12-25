@@ -149,8 +149,9 @@ for p in PARCELS:
                                  ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EDF2")),
                                  ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
         w = e["weights"]
-        weight = (f"How was it weighed? <b>Typed from a scale display (three readings)</b>. Scale ID <b>KITCHEN-1</b>. "
-                  f"Readings: <b>{w[0]:.1f}</b>, <b>{w[1]:.1f}</b>, <b>{w[2]:.1f}</b>") if w else \
+        weight = (f"In \"How was it weighed?\" pick <b>Typed from a scale display (three readings)</b>. Type <b>KITCHEN-1</b> "
+                  f"in the Scale ID box. Readings 1, 2, 3: <b>{w[0]:.1f}</b>, <b>{w[1]:.1f}</b>, <b>{w[2]:.1f}</b>. "
+                  f"Leave \"Packaging added here\" at 0.") if w else \
                  "No weight here. The app shows \"Not weighed\"; skip it."
         before = p["cps"][k]["do"] or "Nothing to do to the box."
         body = [
@@ -161,6 +162,8 @@ for p in PARCELS:
             Paragraph(f"<b>Weight:</b> {weight}", P),
             Paragraph("<b>Seals and IDs:</b> press Scan next to each field and scan the label:", P),
             ids, Spacer(1, 3),
+            Paragraph("<b>Leave as they are:</b> \"I replaced a damaged courier seal\" unticked, How were the IDs read = "
+                      "Scanned, Glare = No, Notes empty.", P),
             Paragraph("<b>Then:</b> press <b>Submit Checkpoint Observation</b> and wait for the green box.", P),
         ]
         card = Table([[body]], colWidths=[180 * mm])

@@ -547,7 +547,9 @@
         if (!r.ok) {
           const d = await r.json().catch(() => ({}));
           guideLine.className = 'guide-line warn';
-          guideLine.textContent = (d.detail || 'No CP1 photo') + '. A ' + side.toUpperCase() + ' photo here cannot be compared with CP1; use a side that CP1 photographed.';
+          guideLine.textContent = r.status === 404 && /not been recorded/.test(d.detail || '')
+            ? 'CP1 is not recorded for this journey yet. Set Sequence to CP1 and record it first; the server refuses CP' + k + ' until the checkpoint before it is in.'
+            : (d.detail || 'No CP1 photo') + '. A ' + side.toUpperCase() + ' photo here cannot be compared with CP1; use a side that CP1 photographed.';
           return;
         }
         if (ghostUrl) URL.revokeObjectURL(ghostUrl);
