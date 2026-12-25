@@ -91,7 +91,9 @@ always compared with CP1.
 
 `docs/test_kit/TriNetra_Test_Kit.pdf` has QR labels and checkpoint-by-checkpoint entries for three dummy parcels
 (legitimate, delivery-agent theft, customer swap); regenerate it with `python docs/test_kit/make_kit.py` (needs
-`pip install qrcode`). `tests/test_test_kit_end_to_end.py` runs the same three parcels through the API and the console.
+`pip install qrcode`). `python docs/test_kit/run_kit.py` submits the same three parcels to a running capture server
+(token `test123`) without the phone, with drawn photos carrying the real QR labels, and prints the verdicts;
+`tests/test_test_kit_end_to_end.py` does the same inside the test suite.
 
 ## 7. Analyse
 

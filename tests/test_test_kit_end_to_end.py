@@ -12,49 +12,20 @@ import json
 import sys
 from datetime import datetime, timedelta, timezone
 
-import cv2
-import numpy as np
 import pytest
-import qrcode
 from fastapi.testclient import TestClient
 
 from trinetra_link.config import REPO_ROOT
 
 sys.path.insert(0, str(REPO_ROOT / "docs" / "test_kit"))
 from plan import PARCELS, entries  # noqa: E402
+from run_kit import face  # noqa: E402
 
 TOKEN = "kit-test-token"
 
 
-def _qr(text: str, px: int) -> np.ndarray:
-    img = qrcode.make(text, box_size=10, border=2).convert("L")
-    q = cv2.resize(np.array(img), (px, px), interpolation=cv2.INTER_NEAREST)
-    return (40 + q.astype(np.float32) * (170 / 255)).astype(np.uint8)  # printed label: no pure white or black
-
-
 def _face(code: str, side: str, k: int, seal: str, box: str) -> bytes:
-    """One photo of one face of the box at checkpoint k (texture fixed per box, small pose and light change per k)."""
-    rng = np.random.default_rng(int(hashlib.sha1(f"{code}:{side}".encode()).hexdigest()[:8], 16))
-    h, w = 720, 960
-    img = np.full((h, w), 178, np.uint8)
-    img = cv2.add(img, rng.integers(0, 22, (h, w), dtype=np.uint8))
-    cv2.rectangle(img, (60, 50), (w - 60, h - 50), 95, 4)
-    if side == "top":
-        cv2.line(img, (60, h // 2), (w - 60, h // 2), 120, 3)  # lid seam
-        q = _qr(seal, 260)
-        img[h // 2 - 130:h // 2 + 130, w // 2 - 130:w // 2 + 130] = q
-    elif side == "seal":
-        q = _qr(seal, 480)
-        img[120:600, 240:720] = q
-    else:  # front: box sticker and journey code
-        img[150:450, 120:420] = _qr(box, 300)
-        img[180:420, 560:800] = _qr(code, 240)
-    j = np.random.default_rng(k * 7 + len(side))
-    m = np.float32([[1, 0, j.uniform(-3, 3)], [0, 1, j.uniform(-3, 3)]])
-    img = cv2.warpAffine(img, m, (w, h), borderMode=cv2.BORDER_REPLICATE)
-    img = cv2.convertScaleAbs(img, alpha=j.uniform(0.96, 1.04), beta=j.uniform(-4, 4))
-    ok, buf = cv2.imencode(".jpg", cv2.cvtColor(img, cv2.COLOR_GRAY2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92])
-    return buf.tobytes()
+    return face(code, side, k, seal, box)
 
 
 @pytest.fixture
