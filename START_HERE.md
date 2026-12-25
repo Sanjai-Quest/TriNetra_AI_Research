@@ -8,7 +8,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 $env:PYTHONUTF8 = "1"
 python -m pip install -e ".[dev]"
-python -m pytest tests -q                        # expect: 141 passed
+python -m pytest tests -q                        # expect: 144 passed
 python -m trinetra_link.cli app                  # TriNetra-Link Console -> http://127.0.0.1:8600
 ```
 Full step-by-step instructions: `_project_docs/guides/RUN_GUIDE_WINDOWS.md`.
@@ -19,8 +19,8 @@ Full step-by-step instructions: `_project_docs/guides/RUN_GUIDE_WINDOWS.md`.
 | `python -m trinetra_link.cli app` | **Console**: pick a journey, press Analyze, read the verdict, download the PDF report | http://127.0.0.1:8600 |
 | `python -m trinetra_link.cli serve` | **Capture page** for the phone: live photo and weight checks, time and GPS per photo, saves to `Real_Inputs/` (set `DEVICE_INGEST_TOKEN` first) | http://127.0.0.1:8000 |
 | `python -m trinetra_link.cli viewer --demo` | Research viewer on the synthetic demo store | http://127.0.0.1:8501 |
-| `python TriNetra_Demo_Inputs/run_demo_input.py TriNetra_Demo_Inputs --all` | Runs the five demo journeys (one per output type) | terminal |
-| `PLACEHOLDER=1 bash reproduce.sh` (Git Bash) | Whole study pipeline on 120 placeholder journeys | terminal |
+| `python TriNetra_Demo_Inputs/run_demo_input.py TriNetra_Demo_Inputs --all` | Runs the six demo journeys (one per output type, plus a delivery-agent case) | terminal |
+| `PLACEHOLDER=1 bash reproduce.sh` (Git Bash) | Whole study pipeline on placeholder journeys | terminal |
 
 ## What is in `_project_docs/`
 | Folder | Contents |
@@ -31,4 +31,4 @@ Full step-by-step instructions: `_project_docs/guides/RUN_GUIDE_WINDOWS.md`.
 
 ## Honest status
 - **Simulated results:** the paper's results come from a simulation study and say so. The demo inputs and placeholder journeys are simulated too, and are watermarked.
-- **Real data:** the 120 real journeys are the next phase. The capture page and pipeline are ready for them.
+- **Real data:** the physical study (134 journeys, five checkpoints, protocol v3.0) is the next phase. The capture page and pipeline are ready for them.
