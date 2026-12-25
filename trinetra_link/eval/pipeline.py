@@ -127,6 +127,7 @@ def predict_trinetra_link(
 
     z_k: Dict[int, str] = {1: "INTACT"}
     modality_evidence: Dict[int, Dict[str, Tuple[str, float]]] = {}
+    raw_evidence: Dict[int, Dict[str, Tuple[str, float]]] = {}
 
     for k in later_cps:
         cp_k = cps.get(k)
@@ -222,6 +223,14 @@ def predict_trinetra_link(
         seal_obs = "ANOM" if identity_anom else "INTACT"
         photo_obs = "ANOM" if visual_anom else "INTACT"
 
+        # What each modality saw before any trust gating, with its quality score (for comparisons with
+        # decision rules that have no quality gate)
+        raw_evidence[k] = {
+            "weight": (weight_obs, float(q_weight)),
+            "seal": ("ANOM" if identity_anom or any(v == "ANOM" for v in seal_layers.values()) else
+                     "INTACT" if (cp_k.seal_qr or cp_k.serial or cp_k.seals) else "UNK", float(q_seal)),
+            "photo": (photo_obs if (cp_k.images and visual_scores) else "UNK", float(q_photo)),
+        }
         modality_evidence[k] = {
             "weight": (weight_obs if trusted_weight else "UNK", q_weight if trusted_weight else 0.0),
             "seal": (seal_obs if trusted_seal else "UNK", q_seal if trusted_seal else 0.0),
@@ -294,7 +303,7 @@ def predict_trinetra_link(
             label="ATTR_ABSTAIN_INDISTINGUISHABLE",
             interval=None,
             trusted_set=[k for k in all_cps if q_k.get(k, 0.0) >= theta],
-            per_modality_evidence={"q_k": q_k, "z_k": z_k, "modality_evidence": modality_evidence},
+            per_modality_evidence={"q_k": q_k, "z_k": z_k, "modality_evidence": modality_evidence, "raw_evidence": raw_evidence},
             rationale_text="Optical specular glare obscures defect across bounding checkpoints; no other trusted modality shows change. Ambiguous attribution.",
             breach_depth=determine_breach_depth(journey.checkpoints) if not disable_seals else "none",
         )
@@ -321,7 +330,8 @@ def predict_trinetra_link(
         )
 
     # Keep the per-modality evidence on every result so interfaces can show why each checkpoint was judged
-    attr.per_modality_evidence = {**(attr.per_modality_evidence or {}), "modality_evidence": modality_evidence}
+    attr.per_modality_evidence = {**(attr.per_modality_evidence or {}), "modality_evidence": modality_evidence,
+                                  "raw_evidence": raw_evidence}
 
     # Standardize label output
     attr.label = canonicalize_label(attr.label)
