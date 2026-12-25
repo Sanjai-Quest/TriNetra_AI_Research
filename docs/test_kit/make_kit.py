@@ -11,7 +11,7 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Simpl
                                 TableStyle)
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
-from plan import NAMES, PARCELS, entries  # noqa: E402
+from plan import APP_SEQUENCE, NAMES, PARCELS, WEIGHED, entries  # noqa: E402
 
 INK = colors.HexColor("#172033")
 TAPE = colors.HexColor("#F2B705")
@@ -81,6 +81,20 @@ story.append(Paragraph(
     "and box sticker. The item tag and serial are entered at CP1, CP4 and CP5, where the box is open.<br/>"
     "5. After CP5, refresh the console at <b>http://127.0.0.1:8600</b>, find the journey under \"Your captures\" "
     "and press <b>Analyze</b>.", P))
+story.append(Paragraph("In the app, at every checkpoint", H2))
+story.append(Paragraph(
+    "Do the parcels one at a time, in this order: A, B, C. For each parcel go through the five checkpoints in order "
+    "(step 1 to step 5); the app refuses a checkpoint whose previous one is missing.<br/>"
+    "<b>1.</b> Journey Code: scan the journey code label (the same code for all five steps of a parcel).<br/>"
+    "<b>2.</b> Sequence: pick the checkpoint named in the parcel's table, for example <b>CP1: Origin hub (packing)</b>.<br/>"
+    "<b>3.</b> Login token: <b>test123</b> (the app remembers it).<br/>"
+    "<b>4.</b> Photos: choose <b>Top (courier seal across the lid)</b>, take the photo; then <b>Front (box sticker)</b>; "
+    "then <b>Seal close-up</b>. Retake any photo the app marks \"Retake recommended\".<br/>"
+    "<b>5.</b> Weight (CP1, CP2, CP5 only): How was it weighed? <b>Typed from a scale display (three readings)</b>, "
+    "Scale ID <b>KITCHEN-1</b>, then the three readings. At CP3 and CP4 the app says \"Not weighed\": skip it.<br/>"
+    "<b>6.</b> Seals and IDs: press Scan next to each field the app shows and scan the label from the table; set the state "
+    "only where the table says something other than INTACT. Leave the customer code empty.<br/>"
+    "<b>7.</b> Press <b>Submit Checkpoint Observation</b> and wait for the green \"Checkpoint Accepted\" box, then go to the next step.", P))
 summary = [[Paragraph("<b>Parcel</b>", CELL), Paragraph("<b>Journey code</b>", CELL), Paragraph("<b>What happens</b>", CELL),
             Paragraph("<b>Expected verdict</b>", CELL)]]
 for p in PARCELS:
@@ -98,7 +112,7 @@ story.append(Paragraph(
 for p in PARCELS:
     story.append(PageBreak())
     story.append(Paragraph(p["title"], H1))
-    story.append(Paragraph(f"Journey code <b>{p['code']}</b>. {p['story']} Expected verdict: <b>{p['verdict']}</b>.", P))
+    story.append(Paragraph(f"Journey code <b>{p['code']}</b> for all five steps. {p['story']} Expected verdict: <b>{p['verdict']}</b>.", P))
     i = p["ids"]
     labels = [label(p["code"], "journey code (box front)"), label(i["box"], "box sticker (box front)"),
               label(i["tag"], "item tag (on the item)"), label(i["fwd"], "courier seal (across the lid, CP1)"),
@@ -110,7 +124,7 @@ for p in PARCELS:
         labels.append(label(i["serial_new"], "<b>tamper</b>: serial of the swapped item"))
     story.append(grid(labels))
     story.append(Paragraph("What to enter at each checkpoint", H2))
-    rows = [[Paragraph(h, CELLB) for h in ("CP", "Scan / enter", "Weights (g)", "Seal states", "Do this first")]]
+    rows = [[Paragraph(h, CELLB) for h in ("Step: pick in Sequence", "Scan / enter", "Weights (g)", "Seal states", "Do this first")]]
     NICE = {"L1_FWD": "Courier seal", "L1_RET": "Return seal", "L2_BOX": "Box sticker", "L3_ITEM": "Item tag"}
     for k in range(1, 6):
         e = entries(p, k)
@@ -118,7 +132,7 @@ for p in PARCELS:
         states = "<br/>".join(f"{NICE[l]}: {st}" for l, _, st in e["seals"])
         ser = f"<br/>Serial: {e['serial'] or '(empty)'}" if k in (1, 4, 5) else ""
         wtxt = ", ".join(f"{w:.1f}" for w in e["weights"]) if e["weights"] else "not weighed (door)"
-        rows.append([Paragraph(f"<b>CP{k}</b><br/>{NAMES[k]}", CELL),
+        rows.append([Paragraph(f"<b>Step {k} of 5</b><br/>{APP_SEQUENCE[k]}", CELL),
                      Paragraph(f"{seals}{ser}", CELL), Paragraph(wtxt, CELL),
                      Paragraph(states, CELL), Paragraph(p["cps"][k]["do"] or "Nothing changes.", CELL)])
     t = Table(rows, colWidths=[24 * mm, 50 * mm, 26 * mm, 34 * mm, 46 * mm], repeatRows=1)

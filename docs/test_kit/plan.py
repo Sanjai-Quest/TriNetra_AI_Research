@@ -4,6 +4,9 @@ Follows the capture plan of protocol v3.1 (trinetra_link/topology.py, CAPTURE_PL
 the doorstep (CP3, CP4) does not; the item tag and serial are read only where the box is open (CP1, CP4, CP5).
 """
 NAMES = {1: "Origin hub (packing)", 2: "Warehouse", 3: "Delivery to customer", 4: "Return pickup", 5: "Return hub"}
+# Exactly as the "Sequence" list in the capture app shows them
+APP_SEQUENCE = {1: "CP1: Origin hub (packing)", 2: "CP2: Warehouse (carrier sorting hub)",
+                3: "CP3: Delivery handover to customer", 4: "CP4: Return pickup from customer", 5: "CP5: Return hub"}
 WEIGHED = (1, 2, 5)
 INSIDE = (1, 4, 5)
 PARCELS = [
