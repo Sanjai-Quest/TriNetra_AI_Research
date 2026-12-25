@@ -97,6 +97,16 @@
     .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
     .install { display: none; font: 700 13px/1 var(--body); padding: 7px 12px; border-radius: 999px; border: 2px solid var(--tape); background: var(--tape); color: #172033; cursor: pointer; }
     .install.on { display: inline-block; }
+    .scan-wrap { display: flex; gap: 6px; align-items: flex-start; }
+    .scan-wrap input { flex: 1; min-width: 0; }
+    .scan-btn { flex: none; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 2px solid var(--ink); background: var(--label); color: var(--ink);
+      font: 700 14px/1 var(--body); cursor: pointer; }
+    .scan-btn:active { transform: translateY(1px); }
+    .scan-overlay { position: fixed; inset: 0; background: rgba(10,14,22,.94); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px; z-index: 50; }
+    .scan-overlay.on { display: flex; }
+    .scan-overlay video { width: 100%; max-width: 520px; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 3px solid var(--tape); background: #000; }
+    .scan-overlay p { color: #E6EBF2; font-size: 15.5px; text-align: center; max-width: 520px; }
+    .scan-overlay .btn { max-width: 520px; background: #E6EBF2; color: #172033; border-color: #E6EBF2; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
@@ -266,6 +276,13 @@
       <textarea id="carrier_log" rows="2" placeholder="Hub transit notes, carrier signature, seal condition"></textarea>
     </div>
 
+    <div class="scan-overlay" id="scan-overlay" role="dialog" aria-modal="true" aria-labelledby="scan-title">
+      <p id="scan-title"><b>Scan</b></p>
+      <video id="scan-video" autoplay playsinline muted></video>
+      <p id="scan-hint">Hold the QR code or barcode inside the frame.</p>
+      <button type="button" class="btn" id="scan-cancel">Cancel</button>
+    </div>
+
     <!-- Step 5: Submission -->
     <div class="card">
       <button class="btn" id="submit-btn" type="button">Submit Checkpoint Observation</button>
@@ -332,6 +349,59 @@
     if (store.get('token')) document.getElementById('device_token').value = store.get('token');
     if (store.get('journey')) document.getElementById('journey_code').value = store.get('journey');
     if (store.get('token')) refreshIdentity();
+
+    // ---- QR / barcode scanning (BarcodeDetector, built into Chrome on Android) -------------------------
+    const SCAN_FIELDS = { journey_code: 'journey code', seal_qr: 'box seal QR', serial: 'serial number', imei: 'IMEI',
+      seal_L1_FWD: 'forward flyer seal', seal_L1_RET: 'return flyer seal', seal_L2_BOX: 'box sticker', seal_L3_ITEM: 'item tag' };
+    const scanOverlay = document.getElementById('scan-overlay'), scanVideo = document.getElementById('scan-video');
+    let scanStream = null, scanOwnStream = false, scanTimer = null;
+    function stopScan() {
+      clearInterval(scanTimer); scanTimer = null;
+      if (scanStream && scanOwnStream) scanStream.getTracks().forEach(t => t.stop());
+      scanStream = null; scanVideo.srcObject = null; scanOverlay.classList.remove('on');
+    }
+    async function startScan(fieldId) {
+      if (!('BarcodeDetector' in window)) {
+        alert('This browser cannot scan codes. Use Chrome on Android, or type the ID from the label.');
+        return;
+      }
+      const wanted = ['qr_code', 'code_128', 'code_39', 'ean_13', 'data_matrix'];
+      const formats = (await BarcodeDetector.getSupportedFormats()).filter(f => wanted.includes(f));
+      const detector = new BarcodeDetector({ formats: formats.length ? formats : ['qr_code'] });
+      document.getElementById('scan-title').innerHTML = '<b>Scan the ' + SCAN_FIELDS[fieldId] + '</b>';
+      document.getElementById('scan-hint').textContent = 'Hold the QR code or barcode inside the frame.';
+      try {
+        if (currentStream && currentStream.active) { scanStream = currentStream; scanOwnStream = false; }
+        else { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); scanOwnStream = true; }
+      } catch (e) { alert('Could not open the camera: ' + e.message); return; }
+      scanVideo.srcObject = scanStream;
+      scanOverlay.classList.add('on');
+      scanTimer = setInterval(async () => {
+        if (scanVideo.readyState < 2) return;
+        try {
+          const codes = await detector.detect(scanVideo);
+          if (!codes.length) return;
+          const value = codes[0].rawValue.trim();
+          const input = document.getElementById(fieldId);
+          input.value = value;
+          input.dispatchEvent(new Event('change'));
+          if (fieldId !== 'journey_code') document.getElementById('identifier_source').value = 'scanned';
+          if (fieldId === 'seal_qr' && !document.getElementById('seal_L2_BOX').value) document.getElementById('seal_L2_BOX').value = value;
+          if (navigator.vibrate) navigator.vibrate(80);
+          stopScan();
+        } catch (e) { /* keep trying until the code is readable */ }
+      }, 200);
+    }
+    document.getElementById('scan-cancel').addEventListener('click', stopScan);
+    Object.keys(SCAN_FIELDS).forEach(id => {
+      const input = document.getElementById(id);
+      const wrap = document.createElement('div'); wrap.className = 'scan-wrap';
+      input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'scan-btn'; b.textContent = 'Scan';
+      b.setAttribute('aria-label', 'Scan the ' + SCAN_FIELDS[id]);
+      b.addEventListener('click', () => startScan(id));
+      wrap.appendChild(b);
+    });
 
     // Check health
     fetch('/health')

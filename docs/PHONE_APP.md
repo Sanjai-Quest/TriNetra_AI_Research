@@ -60,7 +60,16 @@ metadata `{"delivery_lat": ..., "delivery_lon": ...}`.
 | pickup_agent | CP4 Return pickup |
 | return_hub_staff | CP5 Return hub |
 
-## 5. Analyse
+## 5. Scanning
+
+Every ID field (journey code, box seal QR, serial, IMEI and the four layered seals) has a **Scan** button. It uses the
+barcode reader built into Chrome on Android (QR, Code 128, Code 39, EAN-13, Data Matrix). A scanned value sets "How
+were seal, serial and IMEI obtained?" to *Scanned*, and scanning the box seal QR also fills the box sticker field.
+`docs/test_kit/TriNetra_Test_Kit.pdf` has QR labels and checkpoint-by-checkpoint entries for three dummy parcels
+(legitimate, delivery-agent swap, customer swap); regenerate it with `python docs/test_kit/make_kit.py` (needs
+`pip install qrcode`).
+
+## 6. Analyse
 
 ```powershell
 python -m trinetra_link.cli app               # console at http://127.0.0.1:8600
