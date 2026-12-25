@@ -30,7 +30,7 @@ FIELD = {
     "L3_ITEM": lambda k: "Item tag (on the item inside)",
 }
 WHERE = {"code": "box front", "box": "box front", "tag": "on the item", "serial": "on the item",
-         "fwd": "across the lid (CP1)", "ret": "across the lid (CP4)"}
+         "fwd": "stick across the lid at CP1<br/>= Seal close-up photo, CP1-CP3", "ret": "keep aside until CP4<br/>= Seal close-up photo, CP4-CP5"}
 
 
 def qr(value, size=27 * mm):
@@ -48,6 +48,10 @@ def label(value, sub):
     return t
 
 
+def e_seal(p, k):
+    return next(sid for layer, sid, _ in entries(p, k)["seals"] if layer.startswith("L1"))
+
+
 def kv(pairs):
     """'Field: value' lines, value in bold."""
     return Paragraph("<br/>".join(f"{k}: <b>{v}</b>" for k, v in pairs), C)
@@ -61,7 +65,7 @@ def card(p, k):
                                                            ("Login token", "test123")])])
     rows.append([Paragraph("2. Photos", CB), kv([("Surface Side 1", "Top (courier seal across the lid) &gt; Take Photo"),
                                                 ("Surface Side 2", "Front (box sticker) &gt; Take Photo"),
-                                                ("Surface Side 3", "Seal close-up &gt; Take Photo")])])
+                                                ("Surface Side 3", f"Seal close-up (close photo of the {e_seal(p, k)} label) &gt; Take Photo")])])
     if w:
         pairs = [("How was it weighed?", "Typed from a scale display (three readings)"), ("Scale ID", "KITCHEN-1"),
                  ("Reading 1", f"scale reading (e.g. {w[0]:.1f})"), ("Reading 2", f"scale reading (e.g. {w[1]:.1f})"),
@@ -103,9 +107,9 @@ for n, p in enumerate(PARCELS):
     labels = [label(p["code"], WHERE["code"]), label(i["box"], WHERE["box"]), label(i["tag"], WHERE["tag"]),
               label(i["serial"], WHERE["serial"]), label(i["fwd"], WHERE["fwd"]), label(i["ret"], WHERE["ret"])]
     if "fwd_new" in i:
-        labels.append(label(i["fwd_new"], "tamper: before CP3"))
+        labels.append(label(i["fwd_new"], "keep aside until CP3<br/>= Seal close-up photo, CP3"))
     if "box_new" in i:
-        labels += [label(i["box_new"], "tamper: before CP4"), label(i["serial_new"], "tamper: new item, CP4")]
+        labels += [label(i["box_new"], "keep aside until CP4"), label(i["serial_new"], "keep aside until CP4")]
     grid = [labels[j:j + 4] + [""] * (4 - len(labels[j:j + 4])) for j in range(0, len(labels), 4)]
     g = Table(grid, colWidths=[45 * mm] * 4, hAlign="LEFT")
     g.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
