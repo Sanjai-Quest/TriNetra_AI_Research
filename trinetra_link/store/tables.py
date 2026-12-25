@@ -42,6 +42,7 @@ class CheckpointRecord(SQLModel, table=True):
     operator_role: Optional[str] = None
     location_check: Optional[str] = None
     photo_id_check: Optional[str] = None
+    customer_check: Optional[str] = None
     prev_record_hash: Optional[str] = None
     record_hash: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

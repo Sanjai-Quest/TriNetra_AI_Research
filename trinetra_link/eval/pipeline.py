@@ -13,7 +13,7 @@ from trinetra_link.reconcile.seals import determine_breach_depth, reconcile_seal
 from trinetra_link.reconcile.visual import reconcile_visual, visual_baseline
 from trinetra_link.reconcile.weight import reconcile_weights
 from trinetra_link.schema.models import Attribution, Journey, QualityReport
-from trinetra_link.topology import ALL_CPS, HUB_CPS, K, LATER_CPS, STAGE_LABELS
+from trinetra_link.topology import HUB_CPS, K, STAGE_LABELS
 
 
 def canonicalize_label(label: str) -> str:
@@ -45,6 +45,7 @@ def predict_trinetra_link(
     disable_seals: bool = False,
     fixed_weight_threshold: Optional[float] = None,
     visual_method: str = "global",
+    k_max: Optional[int] = None,
 ) -> Attribution:
     """
     Run full TriNetra-Link pipeline on a journey:
@@ -62,11 +63,16 @@ def predict_trinetra_link(
     cps = {cp.cp_index: cp for cp in journey.checkpoints}
     cp1 = cps.get(1)
 
-    if not cp1 or len(cps) < K:
+    # k_max < K analyses a journey that is still in progress or ends at the delivery (a dispute with no return):
+    # the verdict then covers CP1..CP(k_max) only.
+    k_max = K if k_max is None else max(2, min(int(k_max), K))
+    all_cps = tuple(range(1, k_max + 1))
+    later_cps = tuple(range(2, k_max + 1))
+    if not cp1 or any(k not in cps for k in all_cps):
         return Attribution(
             journey_code=code,
             label="ATTR_ABSTAIN_DEGRADED",
-            rationale_text=f"Missing or incomplete checkpoint observations (fewer than {K} checkpoints).",
+            rationale_text=f"Missing or incomplete checkpoint observations (CP1 to CP{k_max} are needed).",
             breach_depth=determine_breach_depth(journey.checkpoints) if not disable_seals else "none",
         )
 
@@ -79,7 +85,7 @@ def predict_trinetra_link(
     q_k: Dict[int, float] = {}
 
     # 1. Quality Gate evaluation
-    for k in ALL_CPS:
+    for k in all_cps:
         cp = cps.get(k)
         if not cp:
             q_k[k] = 0.0
@@ -122,7 +128,7 @@ def predict_trinetra_link(
     z_k: Dict[int, str] = {1: "INTACT"}
     modality_evidence: Dict[int, Dict[str, Tuple[str, float]]] = {}
 
-    for k in LATER_CPS:
+    for k in later_cps:
         cp_k = cps.get(k)
         if not cp_k:
             z_k[k] = "UNK"
@@ -156,6 +162,11 @@ def predict_trinetra_link(
 
         # Identity test
         identity_anom, mismatches = reconcile_identity(obs_baseline=cp1, obs_current=cp_k)
+        # The capture server read a different seal or sticker in the photos than the ID entered: what is
+        # physically on the box is not what was typed, so the IDs do not match the reference.
+        if (cp_k.photo_id_check or "").startswith("conflict"):
+            identity_anom = True
+            mismatches = [*mismatches, f"Photos contradict the entered IDs ({cp_k.photo_id_check})"]
 
         # Layered seals test
         if disable_seals:
@@ -266,7 +277,7 @@ def predict_trinetra_link(
 
     # Rule: Glare over defect at bounding checkpoints -> photo modality untrusted there ->
     # ABSTAIN_INDISTINGUISHABLE when no other trusted modality shows the change.
-    glare_cps = [k for k in LATER_CPS if k in cps and glare_reported(cps[k])]
+    glare_cps = [k for k in later_cps if k in cps and glare_reported(cps[k])]
     other_trusted_anom = any(
         modality_evidence.get(k, {}).get("weight", ("UNK", 0.0))[0] == "ANOM"
         or modality_evidence.get(k, {}).get("seal", ("UNK", 0.0))[0] == "ANOM"
@@ -275,14 +286,14 @@ def predict_trinetra_link(
             for mkey, (obs, _) in modality_evidence.get(k, {}).items()
             if mkey.startswith("seal_")
         )
-        for k in LATER_CPS
+        for k in later_cps
     )
     if len(glare_cps) >= 2 and not other_trusted_anom:
         return Attribution(
             journey_code=code,
             label="ATTR_ABSTAIN_INDISTINGUISHABLE",
             interval=None,
-            trusted_set=[k for k in ALL_CPS if q_k.get(k, 0.0) >= theta],
+            trusted_set=[k for k in all_cps if q_k.get(k, 0.0) >= theta],
             per_modality_evidence={"q_k": q_k, "z_k": z_k, "modality_evidence": modality_evidence},
             rationale_text="Optical specular glare obscures defect across bounding checkpoints; no other trusted modality shows change. Ambiguous attribution.",
             breach_depth=determine_breach_depth(journey.checkpoints) if not disable_seals else "none",
@@ -294,7 +305,7 @@ def predict_trinetra_link(
             journey_code=code,
             q_k=q_k,
             z_k=z_k,
-            k_max=K,
+            k_max=k_max,
             tau=tau,
             theta=theta,
             modality_evidence=modality_evidence,
@@ -306,7 +317,7 @@ def predict_trinetra_link(
             q_k=q_k,
             z_k=z_k,
             theta=theta,
-            k_max=K,
+            k_max=k_max,
         )
 
     # Keep the per-modality evidence on every result so interfaces can show why each checkpoint was judged

@@ -19,6 +19,8 @@ In high-value retail logistics, packages traverse multiple custody transfer chec
 
 **Protocol v3.0 (Dec 2026)** uses five checkpoints so that every party that holds the parcel has its own stage; in particular the delivery agent (S2) and the customer (S3) are no longer merged. See `research/amendments/PROTOCOL_v3.0.md`. The topology is defined once in `trinetra_link/topology.py`.
 
+**Protocol v3.1 (Dec 25 2026)** records at each checkpoint only what the person there can see: hubs weigh, the doorstep does not; CP2 and CP3 see only the outside of the closed box; the item tag and serial are read where the box is open (CP1 packing, CP4 return check, CP5 inspection). See `research/amendments/PROTOCOL_v3.1.md`.
+
 When a package is compromised (staged item theft, doorstep substitution, carton tearing, or counterfeit resealing), conventional dispute systems fail:
 1. **Endpoint Checks (CP1 vs. CP4):** Cannot localize which carrier or actor had custody when the tampering occurred.
 2. **Terminal Checks (CP4-only):** Incur high false-accusation rates on terminal return facilities.
@@ -209,9 +211,9 @@ python -m trinetra_link.cli viewer --port 8501
 python -m trinetra_link.cli app            # http://127.0.0.1:8600  (add --host 0.0.0.0 to open it from a phone)
 ```
 The console lists the five demo journeys in `TriNetra_Demo_Inputs/` and every journey you capture into `Real_Inputs/`.
-- **Inputs first:** pick a journey to see its photos, weights and seals at CP1 to CP4.
-- **Analyze journey:** runs the pipeline with the fitted settings (θ = 0.90, local photo comparison with γ = 0.04, weight test z = 3).
-- **Result:** the route strip marks the responsible stage, or the stages the evidence cannot settle. The verdict comes with its reason and the operational decision, a weight chart shows the scales' noise band, and each checkpoint opens a face-by-face comparison with CP1.
+- **Inputs first:** pick a journey to see its photos, weights and seals at CP1 to CP5.
+- **Analyze journey:** runs the pipeline with the fitted settings (see `THETA, GAMMA` in `trinetra_link/console/app.py`; weight test z = 3).
+- **Result:** the route strip marks the responsible stage, or the stages the evidence cannot settle. The verdict comes with its reason and the operational decision, a weight chart shows the scales' noise band, and each checkpoint opens a face-by-face comparison with its reference (CP1, or CP4 for the seal faces after the return seal goes on).
 - **Download report (PDF):** a one-page dispute report with the verdict, the checkpoint table, the CP1 photo comparison, the evidence status and fingerprints.
 
 ### Capture page (record a checkpoint from a phone)
@@ -219,7 +221,7 @@ The console lists the five demo journeys in `TriNetra_Demo_Inputs/` and every jo
 export DEVICE_INGEST_TOKEN=<long random token>      # PowerShell: $env:DEVICE_INGEST_TOKEN = "..."
 python -m trinetra_link.cli serve --port 8000       # open http://<PC-IP>:8000 on the phone
 ```
-- **Live checks:** every photo is checked the moment it is taken, with the quality gate's own rules (dark, blurry, glare, resolution), and the page says how to fix it. Taking the same side again replaces the photo. The three weighings are checked as they are entered.
+- **Live checks:** every photo is checked the moment it is taken, with the quality gate's own rules (dark, blurry, glare, resolution), and the page says how to fix it. Taking the same side again replaces the photo. Hub weighings are checked as they are entered; the doorstep checkpoints are not weighed.
 - **Time and place:** each photo records the phone's time (with timezone) and GPS location with accuracy, and the server records its own receive time.
 - **Saved folder:** each submitted checkpoint is written to `Real_Inputs/<journey>/`: `journey.json`, `readings.csv`, original photos in `images/`, and stamped copies in `images_stamped/` showing journey, checkpoint, time and place under the photo. The originals are never altered, because the photo comparison would read a printed stamp as a change.
 

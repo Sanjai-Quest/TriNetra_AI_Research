@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from trinetra_link.reconcile.identity import DecisionStatus, evaluate_verdict_service_parity
 from trinetra_link.schema.models import Attribution, Journey
-from trinetra_link.topology import CUSTOMER_LABEL, CUSTOMER_STAGE, K, LATER_CPS, STAGE_LABELS
+from trinetra_link.topology import CUSTOMER_LABEL, CUSTOMER_STAGE, K, LATER_CPS, STAGE_LABELS, observes
 
 
 def predict_b5_v3_rules(journey: Journey) -> Attribution:
@@ -27,6 +27,8 @@ def predict_b5_v3_rules(journey: Journey) -> Attribution:
         cp_k = cps.get(k)
         if not cp_k:
             continue
+        if not observes(k, "serial") and not cp_k.serial and not cp_k.imei:
+            continue  # the box is closed here (CP2, CP3 under the capture plan): no serial to check
 
         # Evaluate VerdictService parity rules on serial/IMEI/custody ONLY (ignores weight and images)
         identity_verdict = evaluate_verdict_service_parity(

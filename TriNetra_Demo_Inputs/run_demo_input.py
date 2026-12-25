@@ -4,8 +4,8 @@ Usage (from the TriNetraAI project folder, virtual environment active):
     python TriNetra_Demo_Inputs/run_demo_input.py TriNetra_Demo_Inputs/input1_Legitimate
     python TriNetra_Demo_Inputs/run_demo_input.py TriNetra_Demo_Inputs --all
 
-Uses the parameters fitted in the simulation study (protocol v3.0): theta = 0.90, local visual score with
-gamma = 0.04, weight test z = 3. Writes output.json into the input folder.
+Uses the parameters fitted in the simulation study (protocol v3.1): theta = 0.70, local visual score with
+gamma = 0.08, weight test z = 3. Writes output.json into the input folder.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from trinetra_link.eval.pipeline import predict_trinetra_link
 from trinetra_link.quality.gate import QualityGate
 from trinetra_link.schema.models import CheckpointObservation, Journey
 
-THETA, GAMMA, Z = 0.90, 0.04, 3.0
+THETA, GAMMA, Z = 0.70, 0.08, 3.0
 FRIENDLY = {
     "ATTR_CONFIRMED_LEGITIMATE": "LEGITIMATE - nothing changed, approve the refund",
     "ATTR_STAGE_FORWARD_TRANSIT": "FAULT: STAGE S1 - delivery courier (CP1 -> CP2)",

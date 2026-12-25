@@ -549,6 +549,9 @@ function drawPanel() {
         <dt>Serial</dt><dd>${esc(c.serial || "not checked here (box closed)")}</dd>
         ${c.photo_ids ? `<dt>IDs in photos</dt><dd>${esc(c.photo_ids)}</dd>` : ""}
         ${c.location_check ? `<dt>Location</dt><dd>${esc(c.location_check)}</dd>` : ""}
+        ${c.customer_check ? `<dt>Customer co-sign</dt><dd>${esc(c.customer_check)}</dd>` : ""}
+        ${c.operator ? `<dt>Recorded by</dt><dd>${esc(c.operator)}${c.role ? " (" + esc(c.role.replace(/_/g, " ")) + ")" : ""}</dd>` : ""}
+        ${c.clock_skew_min != null && c.clock_skew_min > 60 ? `<dt>Phone clock</dt><dd>${c.clock_skew_min} min away from the server clock</dd>` : ""}
         ${c.imei ? `<dt>IMEI</dt><dd>${esc(c.imei)}</dd>` : ""}
         ${seals}
         <dt>Glare</dt><dd>${c.glare_reported ? "reported by operator" : "not reported"}</dd>

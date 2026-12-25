@@ -133,3 +133,50 @@ def test_typed_old_seal_id_is_caught_by_the_photo(client):
     assert r["checkpoint"]["photo_id_check"].startswith("conflict")
     assert "FWD-B01-X" in r["checkpoint"]["photo_id_check"]
     assert any("do not match the QR codes" in w for w in r["warnings"])
+
+
+def test_photo_conflict_counts_as_a_seal_change():
+    """An ID typed against what the photos show is not taken at its word: the checkpoint reads as changed."""
+    from trinetra_link.console.app import _load
+    from trinetra_link.eval.pipeline import predict_trinetra_link
+
+    _, j = _load(REPO_ROOT / "TriNetra_Demo_Inputs" / "input1_Legitimate")
+    base = predict_trinetra_link(j, theta=0.70, visual_threshold=0.08, visual_method="local").label
+    assert base == "ATTR_CONFIRMED_LEGITIMATE"
+    j.checkpoints[2].photo_id_check = "conflict: entered L1_FWD FWD-X; photos show FWD-Y"
+    assert predict_trinetra_link(j, theta=0.70, visual_threshold=0.08, visual_method="local").label == "ATTR_STAGE_LAST_MILE"
+
+
+def test_customer_code_co_signs_the_doorstep_and_a_delivery_dispute_is_analysed_to_cp3(client, monkeypatch):
+    p = dict(PARCELS[0], code="JRN-OTP-1")
+    r = client.post("/journeys", json={"journey_code": "JRN-OTP-1", "metadata": {"handover_code": "4821"}},
+                    headers={"X-Device-Token": TOKEN})
+    assert "handover_code" not in r.json()["journey"]["metadata"]  # only the hash is kept
+    for k in (1, 2):
+        _submit(client, p, k)
+    out = _submit_with_code(client, p, 3, "4821")
+    assert out["checkpoint"]["customer_check"] == "confirmed"
+
+    monkeypatch.setenv("TRINETRA_CONSOLE_CAPTURES_ONLY", "1")
+    from trinetra_link.console import app as console
+    res = console.analyze("real:JRN-OTP-1")
+    assert res["analysed_up_to"] == 3
+    assert res["verdict"]["label"] == "ATTR_CONFIRMED_LEGITIMATE" and "up to CP3" in res["verdict"]["title"]
+
+    out4 = _submit_with_code(client, p, 4, "0000")
+    assert out4["checkpoint"]["customer_check"] == "wrong code"
+    assert any("not co-signed" in w for w in out4["warnings"])
+
+
+def _submit_with_code(client, p, k, code):
+    e = entries(p, k)
+    seal = next(sid for layer, sid, _ in e["seals"] if layer.startswith("L1"))
+    files = [("files", (f"{s}.jpg", _face(p["code"], s, k, seal, e["seal_qr"]), "image/jpeg")) for s in ("top", "front", "seal")]
+    t = datetime(2026, 12, 25, 9, tzinfo=timezone(timedelta(hours=5, minutes=30))) + timedelta(hours=6 * k)
+    meta = {"journey_code": p["code"], "cp_index": k, "weights_g": [], "scale_status": "NOT_WEIGHED", "ts_utc": t.isoformat(),
+            "seal_qr": e["seal_qr"], "serial": e["serial"], "identifier_source": "scanned", "customer_code": code,
+            "seals": [{"layer": layer, "seal_id_read": sid, "state": st} for layer, sid, st in e["seals"]]}
+    r = client.post(f"/journeys/{p['code']}/checkpoints/{k}", files=files, data={"data": json.dumps(meta)},
+                    headers={"X-Device-Token": TOKEN})
+    assert r.status_code == 201, r.text
+    return r.json()

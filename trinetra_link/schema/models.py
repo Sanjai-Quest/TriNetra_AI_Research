@@ -64,6 +64,10 @@ class CheckpointObservation(BaseModel):
     location_check: Optional[str] = Field(
         default=None, description="Photo location vs the checkpoint's site: 'ok', 'outside:<m>m' or 'unknown'"
     )
+    customer_check: Optional[str] = Field(
+        default=None,
+        description="Doorstep co-signature: the customer's handover code was 'confirmed', a 'wrong code' or 'not given'",
+    )
     photo_id_check: Optional[str] = Field(
         default=None,
         description="Seal and sticker IDs read by the server from the QR codes in the photos vs the IDs entered: "

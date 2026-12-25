@@ -19,7 +19,7 @@ import io
 
 from trinetra_link import __version__
 from trinetra_link.config import ARTIFACTS_DIR
-from trinetra_link.topology import CAPTURE_PLAN, CHECKPOINTS, K, NOT_WEIGHED, PICKUP_CP, ROLES, WEIGHED_CPS
+from trinetra_link.topology import CAPTURE_PLAN, CHECKPOINTS, DOORSTEP_CPS, K, NOT_WEIGHED, PICKUP_CP, ROLES, WEIGHED_CPS
 from trinetra_link.ingest.operators import Operator, authenticate, load_operators, location_check
 from trinetra_link.quality.gate import QualityGate
 from trinetra_link.quality.features import compute_image_quality_features, evaluate_scale_readings, resolution_score, score_photo
@@ -299,10 +299,14 @@ def create_journey(
             "journey": existing.model_dump(mode="json"),
         }
 
+    meta = dict(payload.metadata or {})
+    if meta.get("handover_code"):
+        # The customer's handover code (like a delivery OTP). Only its hash is kept.
+        meta["handover_code_sha256"] = hashlib.sha256(str(meta.pop("handover_code")).strip().encode()).hexdigest()
     journey = Journey(
         journey_code=code,
         status="ACTIVE",
-        metadata=payload.metadata or {},
+        metadata=meta,
     )
     store.insert_journey(journey)
     return {
@@ -448,6 +452,18 @@ async def ingest_checkpoint(
             detail="weights_g must hold the scale readings at a hub checkpoint (CP1, CP2, CP5); it may be empty only "
                    "when the scale reported ERROR or UNSTABLE",
         )
+    # Doorstep records are made by the agent whose stage they close (CP3) or open (CP4). If the journey has a
+    # customer handover code, the customer types it on the agent's phone after seeing the record: a co-signature.
+    customer_check = None
+    code_hash = (journey.metadata or {}).get("handover_code_sha256")
+    if k in DOORSTEP_CPS and code_hash:
+        given = str(meta_dict.get("customer_code") or "").strip()
+        if not given:
+            customer_check = "not given"
+        elif hmac.compare_digest(hashlib.sha256(given.encode()).hexdigest(), code_hash):
+            customer_check = "confirmed"
+        else:
+            customer_check = "wrong code"
     entered_ids = {s.get("layer"): s.get("seal_id_read") for s in (meta_dict.get("seals") or [])
                    if s.get("layer") in ("L1_FWD", "L1_RET", "L2_BOX")}
     id_check = photo_id_check(entered_ids, ids_in_photos(image_arrays), code)
@@ -468,6 +484,7 @@ async def ingest_checkpoint(
         scale_id=meta_dict.get("scale_id") or ("NONE" if scale_status == NOT_WEIGHED else "SCALE-MANUAL"),
         scale_status=scale_status,
         photo_id_check=id_check,
+        customer_check=customer_check,
         calibration_date=meta_dict.get("calibration_date"),
         images=image_refs,
         seal_qr=meta_dict.get("seal_qr"),
@@ -487,6 +504,8 @@ async def ingest_checkpoint(
     earlier = {im.sha256: f"CP{c.cp_index} {im.side.upper()}" for c in existing_cps.values() for im in c.images}
     reused_photo_warnings = [f"{im.side.upper()} is the same photo file as {earlier[im.sha256]}; take a new photo at this checkpoint."
                              for im in obs.images if im.sha256 in earlier]
+    if obs.customer_check and obs.customer_check != "confirmed":
+        reused_photo_warnings.append(f"Customer code {obs.customer_check}: the customer has not co-signed this record.")
     if obs.photo_id_check and obs.photo_id_check.startswith("conflict"):
         reused_photo_warnings.append("The seal IDs entered do not match the QR codes in the photos ("
                                      + obs.photo_id_check.split(": ", 1)[1] + "); the record is flagged.")

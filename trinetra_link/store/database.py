@@ -48,7 +48,8 @@ class Store:
             cols = {row[1] for row in conn.execute(text("PRAGMA table_info(checkpoints)"))}
             for name, sql_type in (("prev_record_hash", "VARCHAR"), ("record_hash", "VARCHAR"),
                                    ("received_at_utc", "DATETIME"), ("operator_role", "VARCHAR"),
-                                   ("location_check", "VARCHAR"), ("photo_id_check", "VARCHAR")):
+                                   ("location_check", "VARCHAR"), ("photo_id_check", "VARCHAR"),
+                                   ("customer_check", "VARCHAR")):
                 if cols and name not in cols:
                     conn.execute(text(f"ALTER TABLE checkpoints ADD COLUMN {name} {sql_type}"))
 
@@ -129,6 +130,7 @@ class Store:
                 operator_role=cp.operator_role,
                 location_check=cp.location_check,
                 photo_id_check=cp.photo_id_check,
+                customer_check=cp.customer_check,
                 prev_record_hash=cp.prev_record_hash,
                 record_hash=cp.record_hash,
             )
@@ -173,6 +175,7 @@ class Store:
                         operator_role=getattr(r, "operator_role", None),
                         location_check=getattr(r, "location_check", None),
                         photo_id_check=getattr(r, "photo_id_check", None),
+                        customer_check=getattr(r, "customer_check", None),
                         prev_record_hash=getattr(r, "prev_record_hash", None),
                         record_hash=getattr(r, "record_hash", None),
                     )

@@ -31,7 +31,7 @@ NUISANCE_KEYS = ("p_scale_fault", "p_dark", "p_blur", "p_unusable", "p_glare_unf
 def _warm_one(args):
     """Image-quality features and both visual scores for one journey (run in a worker process)."""
     from trinetra_link.quality.gate import _IMAGE_FEATS_CACHE, QualityGate
-    from trinetra_link.reconcile.visual import _VISUAL_SCORE_CACHE, reconcile_visual
+    from trinetra_link.reconcile.visual import _VISUAL_SCORE_CACHE, reconcile_visual, visual_baseline
     journey = args
     _IMAGE_FEATS_CACHE.clear()
     _VISUAL_SCORE_CACHE.clear()
@@ -42,7 +42,7 @@ def _warm_one(args):
     for k, c in cps.items():
         if k > 1 and 1 in cps:
             for m in ("local", "global"):
-                reconcile_visual(cps[1], c, method=m)
+                reconcile_visual(visual_baseline(cps, k), c, method=m)
     return dict(_IMAGE_FEATS_CACHE), dict(_VISUAL_SCORE_CACHE)
 
 

@@ -1,5 +1,7 @@
 # Standard Operating Procedure (SOP): Physical Package Staging & Manipulation
 
+> **Superseded.** This SOP describes the v2.6 four-checkpoint study with flyer bags. Protocol v3.1 (five checkpoints, capture plan in `trinetra_link/topology.py`) replaces it; the staging SOP and kit must be rewritten before a physical study is staged. For capture checks use `docs/test_kit/`.
+
 **Protocol Amendment:** v2.6.0  
 **Gate Requirement:** Gate G-1 & G-2  
 **Target Cohort:** $N = 120$ physical journeys across 8 scenario cells

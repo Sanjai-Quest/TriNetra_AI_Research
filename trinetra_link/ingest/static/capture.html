@@ -285,6 +285,10 @@
           </select>
         </div>
       </div>
+      <div class="field" data-field="customer">
+        <label for="customer_code">Customer code (the customer checks the photos and seals, then types the code sent to them)</label>
+        <input type="password" id="customer_code" inputmode="numeric" autocomplete="off" placeholder="Handover code">
+      </div>
       <label for="carrier_log">Notes</label>
       <textarea id="carrier_log" rows="2" placeholder="Anything unusual about the box or the handover"></textarea>
     </div>
@@ -378,6 +382,7 @@
     function recordsHere() {
       const k = cpNow(), f = [...(PLAN[k] || [])];
       if (k === 3 && document.getElementById('open_box').checked) f.push('L3_ITEM', 'serial');
+      if (k === 3 || k === 4) f.push('customer');
       return f;
     }
     const weighedHere = () => recordsHere().includes('weight');
@@ -744,6 +749,7 @@
         serial: shown('serial') ? (document.getElementById('serial').value.trim() || null) : null,
         imei: shown('serial') ? (document.getElementById('imei').value.trim() || null) : null,
         carrier_log: notes || null,
+        customer_code: shown('customer') ? (document.getElementById('customer_code').value.trim() || null) : null,
         identifier_source: document.getElementById('identifier_source').value,
         glare_reported: document.getElementById('glare_reported').value === 'true',
         seals: ['L1_FWD', 'L1_RET', 'L2_BOX', 'L3_ITEM']
@@ -781,6 +787,7 @@
         const data = await resp.json();
 
         if (resp.ok) {
+          document.getElementById('customer_code').value = '';
           const q = data.quality_report;
           resBox.className = q.passed ? 'qr-pass' : 'qr-fail';
           resBox.innerHTML = `
@@ -791,6 +798,7 @@
             Evidence sealed: fingerprint <code>${(data.record_hash || '').slice(0, 16)}…</code> (linked to the previous checkpoint)<br>
             Recorded by <code>${data.checkpoint.operator_id}</code>${data.checkpoint.location_check ? ', location check: ' + data.checkpoint.location_check : ''}.<br>
             ${data.checkpoint.photo_id_check ? 'IDs read from the photos: ' + data.checkpoint.photo_id_check + '<br>' : ''}
+            ${data.checkpoint.customer_check ? 'Customer co-signature: ' + data.checkpoint.customer_check + '<br>' : ''}
             ${parseInt(cp) < 5 ? 'Next in this journey: CP' + (parseInt(cp) + 1) + '. Take new photos there; photos from this checkpoint are not reused.' : 'Journey complete: all five checkpoints are recorded. Open it in the TriNetra-Link Console to analyse it.'}
             ${(data.warnings || []).length ? '<br><strong>Warning:</strong> ' + data.warnings.join(' ') : ''}
           `;

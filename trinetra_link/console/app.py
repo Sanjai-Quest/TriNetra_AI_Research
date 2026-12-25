@@ -23,9 +23,10 @@ from trinetra_link.quality.gate import QualityGate
 from trinetra_link.reconcile.visual import reconcile_visual, visual_baseline, visual_reference
 from trinetra_link.reconcile.weight import reconcile_weights
 from trinetra_link.schema.models import CheckpointObservation, Journey
+from trinetra_link.topology import CUSTOMER_LABEL, DELIVERY_CP, K, PICKUP_CP
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-THETA, GAMMA, Z = 0.90, 0.04, 3.0  # fitted on the five-checkpoint calibration split (protocol v3.0)
+THETA, GAMMA, Z = 0.70, 0.08, 3.0  # fitted on the five-checkpoint calibration split (protocol v3.1)
 
 VERDICTS = {
     "ATTR_CONFIRMED_LEGITIMATE": dict(kind="clear", stamp="CLEARED", title="Nothing changed",
@@ -104,9 +105,16 @@ def analyze(jid: str) -> Dict[str, Any]:
     meta, journey = _load(folder)
     scales_path = folder / "scales.json"
     scales_cfg = json.loads(scales_path.read_text(encoding="utf-8")) if scales_path.exists() else {"scales": {}}
+    have = {c.cp_index for c in journey.checkpoints}
+    upto = 0
+    while upto + 1 in have:
+        upto += 1
+    # A journey that ends at the delivery (a dispute with no return) or is still on its way is analysed up to its
+    # last checkpoint, if that is at least the delivery handover.
+    partial = upto if DELIVERY_CP <= upto < K else None
     attr = predict_trinetra_link(journey, mode="algorithm1", theta=THETA, z_weight=Z, visual_threshold=GAMMA,
                                  visual_method="local", scales_config=scales_cfg,
-                                 scales_path=scales_path if scales_path.exists() else None)
+                                 scales_path=scales_path if scales_path.exists() else None, k_max=partial)
     gate = QualityGate(config={"scale": {"scales": scales_cfg.get("scales", {}), "sigma_g": 1.0}}, theta=THETA)
     ev = attr.per_modality_evidence or {}
     q_k = {int(k): float(v) for k, v in (ev.get("q_k") or {}).items()}
@@ -157,6 +165,10 @@ def analyze(jid: str) -> Dict[str, Any]:
             "quality_notes": qr.reasons,
             "seals": [s.model_dump() for s in c.seals], "seal_qr": c.seal_qr, "serial": c.serial, "imei": c.imei,
             "glare_reported": bool(c.glare_reported), "note": rel[k].get("operator_note") or c.carrier_log or "",
+            "photo_ids": c.photo_id_check, "location_check": c.location_check, "customer_check": c.customer_check,
+            "operator": c.operator_id, "role": c.operator_role,
+            "clock_skew_min": (round(abs((c.received_at_utc - c.ts_utc).total_seconds()) / 60)
+                               if c.received_at_utc and c.ts_utc and c.ts_utc.tzinfo else None),
             "received_at": c.received_at_utc.isoformat() if c.received_at_utc else None,
         })
 
@@ -167,8 +179,19 @@ def analyze(jid: str) -> Dict[str, Any]:
         c["record_hash"] = rec.get("record_hash")
         c["integrity_issues"] = rec.get("issues", [])
 
-    v = VERDICTS.get(attr.label, dict(kind="abstain", stamp="HOLD", title=attr.label, lead="", stage=None))
-    decision = map_attribution_to_decision(attr.label)
+    v = dict(VERDICTS.get(attr.label, dict(kind="abstain", stamp="HOLD", title=attr.label, lead="", stage=None)))
+    decision = list(map_attribution_to_decision(attr.label))
+    if partial and attr.label == "ATTR_CONFIRMED_LEGITIMATE":
+        v.update(title=f"No change up to CP{partial}",
+                 lead=f"Intact from packing to CP{partial} ({CP_PLACES.get(partial, '')}). Later checkpoints are not recorded.")
+        if partial == DELIVERY_CP:
+            decision[1] = ("The box was handed over sealed and unchanged. A claim that it arrived empty or wrong "
+                           "concerns what happened after the handover.")
+    if attr.label == CUSTOMER_LABEL:
+        cp4 = cps.get(PICKUP_CP)
+        if cp4 is not None and cp4.customer_check != "confirmed":
+            decision[1] += (" The pickup record was not co-signed by the customer (no handover code), so it rests on "
+                            "the pickup agent's word: confirm with the customer before any penalty.")
     exp_path = folder / "expected_output.json"
     expected = json.loads(exp_path.read_text(encoding="utf-8")).get("label") if exp_path.exists() else None
     return {
@@ -183,6 +206,7 @@ def analyze(jid: str) -> Dict[str, Any]:
         "integrity": {k: integrity[k] for k in ("status", "summary", "problems", "photos_checked")},
         "provenance": provenance_checks(journey.checkpoints),
         "settings": {"theta": THETA, "gamma": GAMMA, "z": Z},
+        "analysed_up_to": partial or K,
     }
 
 

@@ -8,7 +8,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 $env:PYTHONUTF8 = "1"
 python -m pip install -e ".[dev]"
-python -m pytest tests -q                        # expect: 144 passed
+python -m pytest tests -q                        # expect: 152 passed
 python -m trinetra_link.cli app                  # TriNetra-Link Console -> http://127.0.0.1:8600
 ```
 Full step-by-step instructions: `_project_docs/guides/RUN_GUIDE_WINDOWS.md`.
@@ -31,4 +31,4 @@ Full step-by-step instructions: `_project_docs/guides/RUN_GUIDE_WINDOWS.md`.
 
 ## Honest status
 - **Simulated results:** the paper's results come from a simulation study and say so. The demo inputs and placeholder journeys are simulated too, and are watermarked.
-- **Real data:** the physical study (134 journeys, five checkpoints, protocol v3.0) is the next phase. The capture page and pipeline are ready for them.
+- **Real data:** the physical study (134 journeys, five checkpoints, protocol v3.1) is the next phase. Try the capture path first with `docs/test_kit/TriNetra_Test_Kit.pdf`. The capture page and pipeline are ready for them.

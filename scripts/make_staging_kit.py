@@ -2,6 +2,11 @@
 """
 TriNetra-IN staging kit generator (Amendment v2.6, Section 4-6).
 
+SUPERSEDED: this kit plans the old four-checkpoint, flyer-bag study (v2.6). Protocol v3.1 has five checkpoints,
+nine cells and a per-checkpoint capture plan, so a kit made from this file would contradict the protocol. It refuses
+to run unless --legacy-v26 is given. For capture checks use docs/test_kit/; the physical study kit must be rewritten
+for v3.1 before any journey is staged.
+
 Creates everything needed to run the 120 physical journeys, so the only manual
 work left is physical handling: packing, manipulating, photographing, weighing.
 
@@ -25,6 +30,7 @@ import os
 import random
 import secrets
 import string
+import sys
 from datetime import datetime, timezone
 
 from reportlab.graphics import renderPDF
@@ -461,4 +467,9 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--legacy-v26" not in sys.argv:
+        sys.exit("make_staging_kit.py follows the superseded v2.6 four-checkpoint design and would contradict protocol "
+                 "v3.1. Use docs/test_kit/ for capture checks; rewrite this kit before staging a physical study. "
+                 "Pass --legacy-v26 to run it anyway.")
+    sys.argv.remove("--legacy-v26")
     main()
